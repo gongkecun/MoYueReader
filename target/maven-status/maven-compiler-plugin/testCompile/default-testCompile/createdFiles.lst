@@ -1,0 +1,8 @@
+com\moyue\reader\core\ChapterIndexCacheTest.class
+com\moyue\reader\parser\EpubParserTest.class
+com\moyue\reader\core\BossKeyTest.class
+com\moyue\reader\layout\LayoutEngineTest.class
+com\moyue\reader\core\StateStoresTest.class
+com\moyue\reader\parser\HtmlParserTest.class
+com\moyue\reader\core\ThemeUtilTest.class
+com\moyue\reader\parser\TxtParserTest.class
