@@ -562,60 +562,6 @@ final class SettingsWidgets {
         }
     }
 
-    /** Live sample of the selected reading typography and colours. */
-    static final class FontPreviewPanel extends JComponent {
-        private AppSettings settings;
-
-        FontPreviewPanel() {
-            setOpaque(false);
-            setPreferredSize(new Dimension(Ui.s(200), Ui.s(88)));
-            setMinimumSize(new Dimension(Ui.s(120), Ui.s(88)));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, Ui.s(92)));
-        }
-
-        void update(AppSettings settings) {
-            this.settings = settings.copy();
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            try {
-                Ui.enableQuality(g);
-                int w = getWidth();
-                int h = getHeight();
-                int arc = Ui.s(11);
-                Color bg = settings == null ? Color.WHITE : ThemeUtil.parse(settings.getBackgroundColor(), Color.WHITE);
-                Color ink = settings == null ? Ui.INK : ThemeUtil.parse(settings.getTextColor(), Ui.INK);
-                g.setColor(bg);
-                g.fillRoundRect(0, 0, w, h, arc, arc);
-                g.setColor(Ui.alpha(ink, 0.16));
-                g.drawRoundRect(0, 0, w - 1, h - 1, arc, arc);
-                String family = Ui.resolveReadingFamily(settings == null ? Ui.uiFamily() : settings.getFontFamily());
-                float size = Math.max(13f, Math.min(24f, (settings == null ? 18 : settings.getFontSize()) * 0.86f)) * Ui.scale();
-                Font font = new Font(family, Font.PLAIN, Math.round(size));
-                g.setFont(font);
-                g.setColor(ink);
-                FontMetrics fm = g.getFontMetrics();
-                String title = "书页之间，自有天地。";
-                String sub = "The quiet joy of reading.";
-                int x = Ui.s(18);
-                int y = h / 2 - Ui.s(2);
-                if (fm.stringWidth(title) > w - Ui.s(36)) {
-                    title = "书页之间，自有天地…";
-                }
-                g.drawString(title, x, y);
-                Font small = Ui.font(11.5f, Font.PLAIN);
-                g.setFont(small);
-                g.setColor(Ui.alpha(ink, 0.55));
-                g.drawString(sub, x, y + Ui.s(23));
-            } finally {
-                g.dispose();
-            }
-        }
-    }
-
     /**
      * Boss key recorder. Displays the shortcut as keycaps, records the next combination when clicked
      * and immediately persists it through the shared settings context.

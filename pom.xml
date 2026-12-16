@@ -6,7 +6,7 @@
 
     <groupId>com.moyue</groupId>
     <artifactId>moyue-reader</artifactId>
-    <version>1.1</version>
+    <version>1.2</version>
     <packaging>jar</packaging>
     <name>Moyue Reader</name>
     <description>墨阅 · 跨平台桌面电子书阅读器（EPUB / TXT / HTML）</description>

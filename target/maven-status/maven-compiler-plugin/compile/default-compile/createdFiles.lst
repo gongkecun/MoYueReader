@@ -128,7 +128,6 @@ com\moyue\reader\ui\ChapterPopup$3.class
 com\moyue\reader\ui\ReaderPanel$4.class
 com\moyue\reader\core\ThemeUtil$Preset.class
 com\moyue\reader\ui\SettingsPanel$8.class
-com\moyue\reader\ui\SettingsWidgets$FontPreviewPanel.class
 com\moyue\reader\ui\AppDialogs$3.class
 com\moyue\reader\ui\SettingsWidgets$SwitchToggle.class
 com\moyue\reader\ui\BookshelfPanel$EmptyShelfPanel$1.class
@@ -203,6 +202,7 @@ com\moyue\reader\ui\AppDialogs$4.class
 com\moyue\reader\ui\SettingsWidgets$ThemeSwatch$1.class
 com\moyue\reader\ui\ChapterPopup.class
 com\moyue\reader\ui\Icons$14.class
+com\moyue\reader\ui\ChapterPopup$8.class
 com\moyue\reader\model\SettingsTag.class
 com\moyue\reader\Main.class
 com\moyue\reader\ui\Icons$20.class

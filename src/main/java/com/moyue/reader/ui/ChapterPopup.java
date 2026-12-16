@@ -47,8 +47,11 @@ import java.awt.Window;
 import java.awt.event.AWTEventListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.InputMethodEvent;
+import java.awt.event.InputMethodListener;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.RoundRectangle2D;
+import java.text.AttributedCharacterIterator;
 import java.util.List;
 import java.util.Locale;
 
@@ -89,6 +92,9 @@ public final class ChapterPopup {
     private final RootPanel root;
     private final AWTEventListener outsideListener;
 
+    /** Only one browser may be open at a time; opening another closes the previous one. */
+    private static ChapterPopup active;
+
     private ChapterIndexCache.Index index;
     private Book book;
     private boolean bookLoading;
@@ -99,6 +105,8 @@ public final class ChapterPopup {
     private JLabel countLabel;
     private JLabel statusLabel;
     private Timer selectionTimer;
+    private Timer filterTimer;
+    private boolean composing;
     private int pendingChapter = -1;
     private String statusText = "";
 
@@ -117,13 +125,18 @@ public final class ChapterPopup {
         root.setPreferredSize(new Dimension(w, h));
         window.add(root, BorderLayout.CENTER);
         window.setSize(w + Ui.s(4), h + Ui.s(4));
+        // A fully opaque window repaints cleanly. Per-pixel translucency left ghost copies of the
+        // window behind when the IME repainted the search field, so rounded corners come from a
+        // window shape instead.
+        window.setBackground(Ui.SURFACE);
         try {
             GraphicsDevice device = window.getGraphicsConfiguration().getDevice();
-            if (device.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSLUCENT)) {
-                window.setBackground(new Color(0, 0, 0, 0));
+            if (device.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.PERPIXEL_TRANSPARENT)) {
+                int side = Ui.s(18);
+                window.setShape(new RoundRectangle2D.Double(0, 0, w + Ui.s(4), h + Ui.s(4), side, side));
             }
         } catch (RuntimeException ignored) {
-            // Opaque window is fine; only the rounded corners are lost.
+            // Square corners are acceptable; correctness of painting is not negotiable.
         }
         root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
                 javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0), "moyue.closePopup");
@@ -141,7 +154,9 @@ public final class ChapterPopup {
                     return;
                 }
                 Component source = ((MouseEvent) event).getComponent();
-                if (source == null || !SwingUtilities.isDescendingFrom(source, window)) {
+                // A null source means a native window (for example an IME candidate list) was
+                // clicked; those clicks must never dismiss the browser.
+                if (source != null && !SwingUtilities.isDescendingFrom(source, window)) {
                     close();
                 }
             }
@@ -152,7 +167,11 @@ public final class ChapterPopup {
     /** Shows the browser at the given screen position. */
     public static ChapterPopup showFor(Component invoker, AppContext ctx, BookRecord record, int screenX, int screenY,
                                        Callback callback) {
+        if (active != null) {
+            active.close();
+        }
         ChapterPopup browser = new ChapterPopup(invoker, ctx, record, callback);
+        active = browser;
         browser.window.setLocation(screenX, screenY);
         browser.window.setVisible(true);
         browser.window.toFront();
@@ -171,7 +190,16 @@ public final class ChapterPopup {
         if (!window.isVisible() && !window.isDisplayable()) {
             return;
         }
+        if (filterTimer != null) {
+            filterTimer.stop();
+        }
+        if (selectionTimer != null) {
+            selectionTimer.stop();
+        }
         Toolkit.getDefaultToolkit().removeAWTEventListener(outsideListener);
+        if (active == this) {
+            active = null;
+        }
         window.setVisible(false);
         window.dispose();
     }
@@ -318,20 +346,39 @@ public final class ChapterPopup {
         searchField.putClientProperty("JTextField.leadingIcon", Icons.of("search", Ui.s(15), Ui.MUTED));
         searchField.putClientProperty("JTextField.showClearButton", true);
         searchField.putClientProperty("JComponent.roundRect", true);
+        filterTimer = new Timer(140, e -> applyFilter());
+        filterTimer.setRepeats(false);
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
-                applyFilter();
+                scheduleFilter();
             }
 
             @Override
             public void removeUpdate(DocumentEvent e) {
-                applyFilter();
+                scheduleFilter();
             }
 
             @Override
             public void changedUpdate(DocumentEvent e) {
-                applyFilter();
+                scheduleFilter();
+            }
+        });
+        // While the IME is composing, the field holds raw pinyin. Filtering on that text would
+        // rebuild the list on every keystroke and fight the input method, so wait for the commit.
+        searchField.addInputMethodListener(new InputMethodListener() {
+            @Override
+            public void inputMethodTextChanged(InputMethodEvent e) {
+                AttributedCharacterIterator text = e.getText();
+                int total = text == null ? 0 : text.getEndIndex() - text.getBeginIndex();
+                composing = total > e.getCommittedCharacterCount();
+                if (!composing) {
+                    scheduleFilter();
+                }
+            }
+
+            @Override
+            public void caretPositionChanged(InputMethodEvent e) {
             }
         });
         row.add(searchField, BorderLayout.CENTER);
@@ -456,6 +503,7 @@ public final class ChapterPopup {
 
         applyFilter();
         root.revalidate();
+        window.validate();
         root.repaint();
         if (searchField != null) {
             SwingUtilities.invokeLater(searchField::requestFocusInWindow);
@@ -481,6 +529,13 @@ public final class ChapterPopup {
     // ------------------------------------------------------------------
     // Filtering and preview
     // ------------------------------------------------------------------
+
+    private void scheduleFilter() {
+        if (composing || filterTimer == null) {
+            return;
+        }
+        filterTimer.restart();
+    }
 
     private void applyFilter() {
         if (index == null || model == null) {
@@ -562,6 +617,11 @@ public final class ChapterPopup {
     }
 
     private static final class RootPanel extends JPanel {
+        RootPanel() {
+            setOpaque(true);
+            setBackground(Ui.SURFACE);
+        }
+
         @Override
         protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create();
@@ -570,8 +630,9 @@ public final class ChapterPopup {
                 int w = getWidth();
                 int h = getHeight();
                 int arc = Ui.s(16);
+                // Clear the whole area first so partial repaints never leave stale pixels behind.
                 g.setColor(Ui.SURFACE);
-                g.fillRoundRect(0, 0, w - 1, h - 1, arc, arc);
+                g.fillRect(0, 0, w, h);
                 g.setColor(Ui.BORDER_STRONG);
                 g.drawRoundRect(0, 0, w - 1, h - 1, arc, arc);
             } finally {

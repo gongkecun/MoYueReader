@@ -1,0 +1,1327 @@
+{
+  "version": 1,
+  "md5": "bb29ccc59e985e4ccb07c4240bcfb7c8",
+  "title": "明朝那些事儿",
+  "author": "当年明月",
+  "charCount": 1481255,
+  "fileSize": 3250259,
+  "createdAt": 1797436760814,
+  "chapters": [
+    {
+      "index": 0,
+      "title": "封面",
+      "titleOffset": 0,
+      "endOffset": 13,
+      "charCount": 13
+    },
+    {
+      "index": 1,
+      "title": "主目录",
+      "titleOffset": 13,
+      "endOffset": 140,
+      "charCount": 127
+    },
+    {
+      "index": 2,
+      "title": "前言",
+      "titleOffset": 140,
+      "endOffset": 607,
+      "charCount": 467
+    },
+    {
+      "index": 3,
+      "title": "壹 洪武大帝",
+      "titleOffset": 607,
+      "endOffset": 627,
+      "charCount": 20
+    },
+    {
+      "index": 4,
+      "title": "朱元璋篇",
+      "titleOffset": 627,
+      "endOffset": 863,
+      "charCount": 236
+    },
+    {
+      "index": 5,
+      "title": "引子",
+      "titleOffset": 863,
+      "endOffset": 1246,
+      "charCount": 383
+    },
+    {
+      "index": 6,
+      "title": "第一章 童年",
+      "titleOffset": 1246,
+      "endOffset": 2812,
+      "charCount": 1566
+    },
+    {
+      "index": 7,
+      "title": "第二章 灾难",
+      "titleOffset": 2812,
+      "endOffset": 5948,
+      "charCount": 3136
+    },
+    {
+      "index": 8,
+      "title": "第三章 踏上征途",
+      "titleOffset": 5948,
+      "endOffset": 8482,
+      "charCount": 2534
+    },
+    {
+      "index": 9,
+      "title": "第四章 就从这里起步",
+      "titleOffset": 8482,
+      "endOffset": 11615,
+      "charCount": 3133
+    },
+    {
+      "index": 10,
+      "title": "第五章 储蓄资本",
+      "titleOffset": 11615,
+      "endOffset": 14785,
+      "charCount": 3170
+    },
+    {
+      "index": 11,
+      "title": "第六章 霸业的开始",
+      "titleOffset": 14785,
+      "endOffset": 16270,
+      "charCount": 1485
+    },
+    {
+      "index": 12,
+      "title": "第七章 可怕的对手",
+      "titleOffset": 16270,
+      "endOffset": 20478,
+      "charCount": 4208
+    },
+    {
+      "index": 13,
+      "title": "第八章 可怕的陈友谅",
+      "titleOffset": 20478,
+      "endOffset": 23025,
+      "charCount": 2547
+    },
+    {
+      "index": 14,
+      "title": "第九章 决战不可避免",
+      "titleOffset": 23025,
+      "endOffset": 31234,
+      "charCount": 8209
+    },
+    {
+      "index": 15,
+      "title": "第十章 等待最好的时机",
+      "titleOffset": 31234,
+      "endOffset": 35071,
+      "charCount": 3837
+    },
+    {
+      "index": 16,
+      "title": "第十一章 洪都的奇迹",
+      "titleOffset": 35071,
+      "endOffset": 43846,
+      "charCount": 8775
+    },
+    {
+      "index": 17,
+      "title": "第十二章 鄱阳湖！决死战！",
+      "titleOffset": 43846,
+      "endOffset": 52326,
+      "charCount": 8480
+    },
+    {
+      "index": 18,
+      "title": "第十三章 下一个目标，张士诚！",
+      "titleOffset": 52326,
+      "endOffset": 56447,
+      "charCount": 4121
+    },
+    {
+      "index": 19,
+      "title": "第十四章 复仇",
+      "titleOffset": 56447,
+      "endOffset": 76820,
+      "charCount": 20373
+    },
+    {
+      "index": 20,
+      "title": "第十五章 远征沙漠",
+      "titleOffset": 76820,
+      "endOffset": 80540,
+      "charCount": 3720
+    },
+    {
+      "index": 21,
+      "title": "第十六章 建国",
+      "titleOffset": 80540,
+      "endOffset": 94291,
+      "charCount": 13751
+    },
+    {
+      "index": 22,
+      "title": "第十七章 胡惟庸案件",
+      "titleOffset": 94291,
+      "endOffset": 110544,
+      "charCount": 16253
+    },
+    {
+      "index": 23,
+      "title": "第十八章 扫除一切腐败者",
+      "titleOffset": 110544,
+      "endOffset": 114060,
+      "charCount": 3516
+    },
+    {
+      "index": 24,
+      "title": "第十九章 冤案",
+      "titleOffset": 114060,
+      "endOffset": 123160,
+      "charCount": 9100
+    },
+    {
+      "index": 25,
+      "title": "第二十章 最后的名将——蓝玉",
+      "titleOffset": 123160,
+      "endOffset": 136861,
+      "charCount": 13701
+    },
+    {
+      "index": 26,
+      "title": "第二十一章 蓝玉的覆灭",
+      "titleOffset": 136861,
+      "endOffset": 142114,
+      "charCount": 5253
+    },
+    {
+      "index": 27,
+      "title": "第二十二章 制度后的秘密",
+      "titleOffset": 142114,
+      "endOffset": 151638,
+      "charCount": 9524
+    },
+    {
+      "index": 28,
+      "title": "第二十三章 终点，起点",
+      "titleOffset": 151638,
+      "endOffset": 164412,
+      "charCount": 12774
+    },
+    {
+      "index": 29,
+      "title": "朱允炆篇",
+      "titleOffset": 164412,
+      "endOffset": 164517,
+      "charCount": 105
+    },
+    {
+      "index": 30,
+      "title": "第二十四章 建文帝",
+      "titleOffset": 164517,
+      "endOffset": 169263,
+      "charCount": 4746
+    },
+    {
+      "index": 31,
+      "title": "第二十五章 等待中的朱棣",
+      "titleOffset": 169263,
+      "endOffset": 174953,
+      "charCount": 5690
+    },
+    {
+      "index": 32,
+      "title": "第二十六章 准备行动",
+      "titleOffset": 174953,
+      "endOffset": 181498,
+      "charCount": 6545
+    },
+    {
+      "index": 33,
+      "title": "第二十七章 不得不反了！",
+      "titleOffset": 181498,
+      "endOffset": 191842,
+      "charCount": 10344
+    },
+    {
+      "index": 34,
+      "title": "第二十八章 你死我活的战争",
+      "titleOffset": 191842,
+      "endOffset": 202607,
+      "charCount": 10765
+    },
+    {
+      "index": 35,
+      "title": "第二十九章 朱棣的对手",
+      "titleOffset": 202607,
+      "endOffset": 212462,
+      "charCount": 9855
+    },
+    {
+      "index": 36,
+      "title": "第三十章 离胜利只差一步",
+      "titleOffset": 212462,
+      "endOffset": 223581,
+      "charCount": 11119
+    },
+    {
+      "index": 37,
+      "title": "第三十一章 殉国、疑团、残暴、软弱",
+      "titleOffset": 223581,
+      "endOffset": 231961,
+      "charCount": 8380
+    },
+    {
+      "index": 38,
+      "title": "贰 万国来朝",
+      "titleOffset": 231961,
+      "endOffset": 231992,
+      "charCount": 31
+    },
+    {
+      "index": 39,
+      "title": "朱棣篇",
+      "titleOffset": 231992,
+      "endOffset": 232096,
+      "charCount": 104
+    },
+    {
+      "index": 40,
+      "title": "第一章 帝王的烦恼",
+      "titleOffset": 232096,
+      "endOffset": 240894,
+      "charCount": 8798
+    },
+    {
+      "index": 41,
+      "title": "第二章 帝王的荣耀",
+      "titleOffset": 240894,
+      "endOffset": 256731,
+      "charCount": 15837
+    },
+    {
+      "index": 42,
+      "title": "第三章 帝王的抉择",
+      "titleOffset": 256731,
+      "endOffset": 261346,
+      "charCount": 4615
+    },
+    {
+      "index": 43,
+      "title": "第四章 郑和之后，再无郑和",
+      "titleOffset": 261346,
+      "endOffset": 274339,
+      "charCount": 12993
+    },
+    {
+      "index": 44,
+      "title": "第五章 纵横天下",
+      "titleOffset": 274339,
+      "endOffset": 282524,
+      "charCount": 8185
+    },
+    {
+      "index": 45,
+      "title": "第六章 天子守国门！",
+      "titleOffset": 282524,
+      "endOffset": 291062,
+      "charCount": 8538
+    },
+    {
+      "index": 46,
+      "title": "第七章 逆命者必剪除之！",
+      "titleOffset": 291062,
+      "endOffset": 301895,
+      "charCount": 10833
+    },
+    {
+      "index": 47,
+      "title": "第八章 帝王的财产",
+      "titleOffset": 301895,
+      "endOffset": 314592,
+      "charCount": 12697
+    },
+    {
+      "index": 48,
+      "title": "第九章 生死相搏",
+      "titleOffset": 314592,
+      "endOffset": 324637,
+      "charCount": 10045
+    },
+    {
+      "index": 49,
+      "title": "第十章 最后的秘密",
+      "titleOffset": 324637,
+      "endOffset": 335380,
+      "charCount": 10743
+    },
+    {
+      "index": 50,
+      "title": "朱高炽篇",
+      "titleOffset": 335380,
+      "endOffset": 335403,
+      "charCount": 23
+    },
+    {
+      "index": 51,
+      "title": "第十一章 朱高炽的勇气和疑团",
+      "titleOffset": 335403,
+      "endOffset": 339877,
+      "charCount": 4474
+    },
+    {
+      "index": 52,
+      "title": "朱瞻基篇",
+      "titleOffset": 339877,
+      "endOffset": 339899,
+      "charCount": 22
+    },
+    {
+      "index": 53,
+      "title": "第十二章 朱瞻基是个好同志",
+      "titleOffset": 339899,
+      "endOffset": 352276,
+      "charCount": 12377
+    },
+    {
+      "index": 54,
+      "title": "朱祁镇篇",
+      "titleOffset": 352276,
+      "endOffset": 352317,
+      "charCount": 41
+    },
+    {
+      "index": 55,
+      "title": "第十三章 祸根",
+      "titleOffset": 352317,
+      "endOffset": 361279,
+      "charCount": 8962
+    },
+    {
+      "index": 56,
+      "title": "第十四章 土木堡",
+      "titleOffset": 361279,
+      "endOffset": 371691,
+      "charCount": 10412
+    },
+    {
+      "index": 57,
+      "title": "第十五章 力挽狂澜",
+      "titleOffset": 371691,
+      "endOffset": 382408,
+      "charCount": 10717
+    },
+    {
+      "index": 58,
+      "title": "第十六章 决断！",
+      "titleOffset": 382408,
+      "endOffset": 392502,
+      "charCount": 10094
+    },
+    {
+      "index": 59,
+      "title": "朱祁钰篇",
+      "titleOffset": 392502,
+      "endOffset": 392565,
+      "charCount": 63
+    },
+    {
+      "index": 60,
+      "title": "第十七章 信念",
+      "titleOffset": 392565,
+      "endOffset": 403370,
+      "charCount": 10805
+    },
+    {
+      "index": 61,
+      "title": "第十八章 北京保卫战",
+      "titleOffset": 403370,
+      "endOffset": 417297,
+      "charCount": 13927
+    },
+    {
+      "index": 62,
+      "title": "第十九章 朱祁镇的奋斗",
+      "titleOffset": 417297,
+      "endOffset": 427376,
+      "charCount": 10079
+    },
+    {
+      "index": 63,
+      "title": "第二十章 回家",
+      "titleOffset": 427376,
+      "endOffset": 437376,
+      "charCount": 10000
+    },
+    {
+      "index": 64,
+      "title": "第二十一章 囚徒朱祁镇",
+      "titleOffset": 437376,
+      "endOffset": 447365,
+      "charCount": 9989
+    },
+    {
+      "index": 65,
+      "title": "第二十二章 夺门",
+      "titleOffset": 447365,
+      "endOffset": 452438,
+      "charCount": 5073
+    },
+    {
+      "index": 66,
+      "title": "叁 妖孽宫廷",
+      "titleOffset": 452438,
+      "endOffset": 452466,
+      "charCount": 28
+    },
+    {
+      "index": 67,
+      "title": "朱祁镇篇",
+      "titleOffset": 452466,
+      "endOffset": 452503,
+      "charCount": 37
+    },
+    {
+      "index": 68,
+      "title": "第一章 有冤报冤，有仇报仇",
+      "titleOffset": 452503,
+      "endOffset": 457644,
+      "charCount": 5141
+    },
+    {
+      "index": 69,
+      "title": "第二章 隐藏的敌人",
+      "titleOffset": 457644,
+      "endOffset": 463763,
+      "charCount": 6119
+    },
+    {
+      "index": 70,
+      "title": "第三章 公道",
+      "titleOffset": 463763,
+      "endOffset": 476105,
+      "charCount": 12342
+    },
+    {
+      "index": 71,
+      "title": "朱见深篇",
+      "titleOffset": 476105,
+      "endOffset": 476130,
+      "charCount": 25
+    },
+    {
+      "index": 72,
+      "title": "第四章 不伦之恋",
+      "titleOffset": 476130,
+      "endOffset": 491777,
+      "charCount": 15647
+    },
+    {
+      "index": 73,
+      "title": "第五章 武林大会",
+      "titleOffset": 491777,
+      "endOffset": 504946,
+      "charCount": 13169
+    },
+    {
+      "index": 74,
+      "title": "朱祐樘篇",
+      "titleOffset": 504946,
+      "endOffset": 504961,
+      "charCount": 15
+    },
+    {
+      "index": 75,
+      "title": "第六章 明君",
+      "titleOffset": 504961,
+      "endOffset": 518564,
+      "charCount": 13603
+    },
+    {
+      "index": 76,
+      "title": "朱厚照篇",
+      "titleOffset": 518564,
+      "endOffset": 518706,
+      "charCount": 142
+    },
+    {
+      "index": 77,
+      "title": "第七章 斗争，还是隐忍？",
+      "titleOffset": 518706,
+      "endOffset": 524888,
+      "charCount": 6182
+    },
+    {
+      "index": 78,
+      "title": "第八章 传奇就此开始",
+      "titleOffset": 524888,
+      "endOffset": 531209,
+      "charCount": 6321
+    },
+    {
+      "index": 79,
+      "title": "第九章 悟道",
+      "titleOffset": 531209,
+      "endOffset": 540206,
+      "charCount": 8997
+    },
+    {
+      "index": 80,
+      "title": "第十章 机会终于到来",
+      "titleOffset": 540206,
+      "endOffset": 547328,
+      "charCount": 7122
+    },
+    {
+      "index": 81,
+      "title": "第十一章 必杀刘瑾",
+      "titleOffset": 547328,
+      "endOffset": 557433,
+      "charCount": 10105
+    },
+    {
+      "index": 82,
+      "title": "第十二章 皇帝的幸福生活",
+      "titleOffset": 557433,
+      "endOffset": 562581,
+      "charCount": 5148
+    },
+    {
+      "index": 83,
+      "title": "第十三章 无人知晓的胜利",
+      "titleOffset": 562581,
+      "endOffset": 571509,
+      "charCount": 8928
+    },
+    {
+      "index": 84,
+      "title": "第十四章 东山再起",
+      "titleOffset": 571509,
+      "endOffset": 584177,
+      "charCount": 12668
+    },
+    {
+      "index": 85,
+      "title": "第十五章 孤军",
+      "titleOffset": 584177,
+      "endOffset": 597747,
+      "charCount": 13570
+    },
+    {
+      "index": 86,
+      "title": "第十六章 奋战",
+      "titleOffset": 597747,
+      "endOffset": 602909,
+      "charCount": 5162
+    },
+    {
+      "index": 87,
+      "title": "第十七章 死亡的阴谋",
+      "titleOffset": 602909,
+      "endOffset": 607410,
+      "charCount": 4501
+    },
+    {
+      "index": 88,
+      "title": "第十八章 沉默的较量",
+      "titleOffset": 607410,
+      "endOffset": 615485,
+      "charCount": 8075
+    },
+    {
+      "index": 89,
+      "title": "第十九章 终结的归宿",
+      "titleOffset": 615485,
+      "endOffset": 624682,
+      "charCount": 9197
+    },
+    {
+      "index": 90,
+      "title": "第二十章 新的开始",
+      "titleOffset": 624682,
+      "endOffset": 632537,
+      "charCount": 7855
+    },
+    {
+      "index": 91,
+      "title": "肆 粉饰太平",
+      "titleOffset": 632537,
+      "endOffset": 632553,
+      "charCount": 16
+    },
+    {
+      "index": 92,
+      "title": "朱厚熜篇",
+      "titleOffset": 632553,
+      "endOffset": 632763,
+      "charCount": 210
+    },
+    {
+      "index": 93,
+      "title": "第一章 皇帝很脆弱",
+      "titleOffset": 632763,
+      "endOffset": 639900,
+      "charCount": 7137
+    },
+    {
+      "index": 94,
+      "title": "第二章 大臣很强悍",
+      "titleOffset": 639900,
+      "endOffset": 649879,
+      "charCount": 9979
+    },
+    {
+      "index": 95,
+      "title": "第三章 解脱",
+      "titleOffset": 649879,
+      "endOffset": 658666,
+      "charCount": 8787
+    },
+    {
+      "index": 96,
+      "title": "第四章 龙争虎斗",
+      "titleOffset": 658666,
+      "endOffset": 671072,
+      "charCount": 12406
+    },
+    {
+      "index": 97,
+      "title": "第五章 锋芒",
+      "titleOffset": 671072,
+      "endOffset": 679840,
+      "charCount": 8768
+    },
+    {
+      "index": 98,
+      "title": "第六章 最阴险的敌人",
+      "titleOffset": 679840,
+      "endOffset": 690374,
+      "charCount": 10534
+    },
+    {
+      "index": 99,
+      "title": "第七章 徐阶的觉醒",
+      "titleOffset": 690374,
+      "endOffset": 701990,
+      "charCount": 11616
+    },
+    {
+      "index": 100,
+      "title": "第八章 天下，三人而已",
+      "titleOffset": 701990,
+      "endOffset": 710637,
+      "charCount": 8647
+    },
+    {
+      "index": 101,
+      "title": "第九章 致命的疏漏",
+      "titleOffset": 710637,
+      "endOffset": 717819,
+      "charCount": 7182
+    },
+    {
+      "index": 102,
+      "title": "第十章 隐藏的精英",
+      "titleOffset": 717819,
+      "endOffset": 727980,
+      "charCount": 10161
+    },
+    {
+      "index": 103,
+      "title": "第十一章 勇气",
+      "titleOffset": 727980,
+      "endOffset": 744572,
+      "charCount": 16592
+    },
+    {
+      "index": 104,
+      "title": "第十二章 东南的奇才",
+      "titleOffset": 744572,
+      "endOffset": 753490,
+      "charCount": 8918
+    },
+    {
+      "index": 105,
+      "title": "第十三章 天下第一幕僚",
+      "titleOffset": 753490,
+      "endOffset": 762565,
+      "charCount": 9075
+    },
+    {
+      "index": 106,
+      "title": "第十四章 强敌",
+      "titleOffset": 762565,
+      "endOffset": 770639,
+      "charCount": 8074
+    },
+    {
+      "index": 107,
+      "title": "第十五章 天才的谋略",
+      "titleOffset": 770639,
+      "endOffset": 784228,
+      "charCount": 13589
+    },
+    {
+      "index": 108,
+      "title": "第十六章 战争——最后的抉择",
+      "titleOffset": 784228,
+      "endOffset": 792519,
+      "charCount": 8291
+    },
+    {
+      "index": 109,
+      "title": "第十七章 名将的起点",
+      "titleOffset": 792519,
+      "endOffset": 802306,
+      "charCount": 9787
+    },
+    {
+      "index": 110,
+      "title": "第十八章 制胜之道",
+      "titleOffset": 802306,
+      "endOffset": 815092,
+      "charCount": 12786
+    },
+    {
+      "index": 111,
+      "title": "第十九章 侵略者的末日",
+      "titleOffset": 815092,
+      "endOffset": 822176,
+      "charCount": 7084
+    },
+    {
+      "index": 112,
+      "title": "第二十章 英雄的结局",
+      "titleOffset": 822176,
+      "endOffset": 826935,
+      "charCount": 4759
+    },
+    {
+      "index": 113,
+      "title": "第二十一章 曙光",
+      "titleOffset": 826935,
+      "endOffset": 837842,
+      "charCount": 10907
+    },
+    {
+      "index": 114,
+      "title": "第二十二章 胜利",
+      "titleOffset": 837842,
+      "endOffset": 843908,
+      "charCount": 6066
+    },
+    {
+      "index": 115,
+      "title": "伍 帝国飘摇",
+      "titleOffset": 843908,
+      "endOffset": 843932,
+      "charCount": 24
+    },
+    {
+      "index": 116,
+      "title": "朱厚熜篇",
+      "titleOffset": 843932,
+      "endOffset": 843973,
+      "charCount": 41
+    },
+    {
+      "index": 117,
+      "title": "第一章 致命的正义",
+      "titleOffset": 843973,
+      "endOffset": 857450,
+      "charCount": 13477
+    },
+    {
+      "index": 118,
+      "title": "第二章 奇怪的人",
+      "titleOffset": 857450,
+      "endOffset": 873443,
+      "charCount": 15993
+    },
+    {
+      "index": 119,
+      "title": "第三章 天下的对弈",
+      "titleOffset": 873443,
+      "endOffset": 883682,
+      "charCount": 10239
+    },
+    {
+      "index": 120,
+      "title": "第四章 成熟",
+      "titleOffset": 883682,
+      "endOffset": 898041,
+      "charCount": 14359
+    },
+    {
+      "index": 121,
+      "title": "朱载垕篇",
+      "titleOffset": 898041,
+      "endOffset": 898074,
+      "charCount": 33
+    },
+    {
+      "index": 122,
+      "title": "第五章 最终的乱战",
+      "titleOffset": 898074,
+      "endOffset": 909318,
+      "charCount": 11244
+    },
+    {
+      "index": 123,
+      "title": "第六章 高拱的成就",
+      "titleOffset": 909318,
+      "endOffset": 920810,
+      "charCount": 11492
+    },
+    {
+      "index": 124,
+      "title": "第七章 死斗",
+      "titleOffset": 920810,
+      "endOffset": 928255,
+      "charCount": 7445
+    },
+    {
+      "index": 125,
+      "title": "朱翊钧篇",
+      "titleOffset": 928255,
+      "endOffset": 928383,
+      "charCount": 128
+    },
+    {
+      "index": 126,
+      "title": "第八章 阴谋",
+      "titleOffset": 928383,
+      "endOffset": 940411,
+      "charCount": 12028
+    },
+    {
+      "index": 127,
+      "title": "第九章 张居正的缺陷",
+      "titleOffset": 940411,
+      "endOffset": 950333,
+      "charCount": 9922
+    },
+    {
+      "index": 128,
+      "title": "第十章 敌人",
+      "titleOffset": 950333,
+      "endOffset": 959986,
+      "charCount": 9653
+    },
+    {
+      "index": 129,
+      "title": "第十一章 千古，唯此一人",
+      "titleOffset": 959986,
+      "endOffset": 973047,
+      "charCount": 13061
+    },
+    {
+      "index": 130,
+      "title": "第十二章 谜团",
+      "titleOffset": 973047,
+      "endOffset": 979329,
+      "charCount": 6282
+    },
+    {
+      "index": 131,
+      "title": "第十三章 野心的开始",
+      "titleOffset": 979329,
+      "endOffset": 993291,
+      "charCount": 13962
+    },
+    {
+      "index": 132,
+      "title": "第十四章 明朝的愤怒",
+      "titleOffset": 993291,
+      "endOffset": 1010059,
+      "charCount": 16768
+    },
+    {
+      "index": 133,
+      "title": "第十五章 兵不厌诈",
+      "titleOffset": 1010059,
+      "endOffset": 1020833,
+      "charCount": 10774
+    },
+    {
+      "index": 134,
+      "title": "第十六章 平壤，血战",
+      "titleOffset": 1020833,
+      "endOffset": 1032523,
+      "charCount": 11690
+    },
+    {
+      "index": 135,
+      "title": "第十七章 不世出之名将",
+      "titleOffset": 1032523,
+      "endOffset": 1042920,
+      "charCount": 10397
+    },
+    {
+      "index": 136,
+      "title": "第十八章 二次摊牌",
+      "titleOffset": 1042920,
+      "endOffset": 1057720,
+      "charCount": 14800
+    },
+    {
+      "index": 137,
+      "title": "第十九章 胜算",
+      "titleOffset": 1057720,
+      "endOffset": 1067346,
+      "charCount": 9626
+    },
+    {
+      "index": 138,
+      "title": "第二十章 为了忘却的纪念",
+      "titleOffset": 1067346,
+      "endOffset": 1076768,
+      "charCount": 9422
+    },
+    {
+      "index": 139,
+      "title": "陆 日暮西山",
+      "titleOffset": 1076768,
+      "endOffset": 1076792,
+      "charCount": 24
+    },
+    {
+      "index": 140,
+      "title": "朱翊钧篇",
+      "titleOffset": 1076792,
+      "endOffset": 1076876,
+      "charCount": 84
+    },
+    {
+      "index": 141,
+      "title": "第一章 绝顶的官僚",
+      "titleOffset": 1076876,
+      "endOffset": 1085516,
+      "charCount": 8640
+    },
+    {
+      "index": 142,
+      "title": "第二章 和稀泥的艺术",
+      "titleOffset": 1085516,
+      "endOffset": 1097200,
+      "charCount": 11684
+    },
+    {
+      "index": 143,
+      "title": "第三章 游戏的开始",
+      "titleOffset": 1097200,
+      "endOffset": 1107531,
+      "charCount": 10331
+    },
+    {
+      "index": 144,
+      "title": "第四章 混战",
+      "titleOffset": 1107531,
+      "endOffset": 1118077,
+      "charCount": 10546
+    },
+    {
+      "index": 145,
+      "title": "第五章 东林崛起",
+      "titleOffset": 1118077,
+      "endOffset": 1136587,
+      "charCount": 18510
+    },
+    {
+      "index": 146,
+      "title": "第六章 谋杀",
+      "titleOffset": 1136587,
+      "endOffset": 1151639,
+      "charCount": 15052
+    },
+    {
+      "index": 147,
+      "title": "第七章 不起眼的敌人",
+      "titleOffset": 1151639,
+      "endOffset": 1162641,
+      "charCount": 11002
+    },
+    {
+      "index": 148,
+      "title": "第八章 萨尔浒",
+      "titleOffset": 1162641,
+      "endOffset": 1171200,
+      "charCount": 8559
+    },
+    {
+      "index": 149,
+      "title": "第九章 东林党的实力",
+      "titleOffset": 1171200,
+      "endOffset": 1181815,
+      "charCount": 10615
+    },
+    {
+      "index": 150,
+      "title": "朱常洛篇",
+      "titleOffset": 1181815,
+      "endOffset": 1181834,
+      "charCount": 19
+    },
+    {
+      "index": 151,
+      "title": "第十章 小人物的奋斗",
+      "titleOffset": 1181834,
+      "endOffset": 1190344,
+      "charCount": 8510
+    },
+    {
+      "index": 152,
+      "title": "朱由校篇",
+      "titleOffset": 1190344,
+      "endOffset": 1190441,
+      "charCount": 97
+    },
+    {
+      "index": 153,
+      "title": "第十一章 强大，无比强大",
+      "titleOffset": 1190441,
+      "endOffset": 1200629,
+      "charCount": 10188
+    },
+    {
+      "index": 154,
+      "title": "第十二章 天才的敌手",
+      "titleOffset": 1200629,
+      "endOffset": 1219562,
+      "charCount": 18933
+    },
+    {
+      "index": 155,
+      "title": "第十三章 一个监狱看守",
+      "titleOffset": 1219562,
+      "endOffset": 1225018,
+      "charCount": 5456
+    },
+    {
+      "index": 156,
+      "title": "第十四章 毁灭之路",
+      "titleOffset": 1225018,
+      "endOffset": 1237452,
+      "charCount": 12434
+    },
+    {
+      "index": 157,
+      "title": "第十五章 道统",
+      "titleOffset": 1237452,
+      "endOffset": 1247015,
+      "charCount": 9563
+    },
+    {
+      "index": 158,
+      "title": "第十六章 杨涟",
+      "titleOffset": 1247015,
+      "endOffset": 1257140,
+      "charCount": 10125
+    },
+    {
+      "index": 159,
+      "title": "第十七章 殉道",
+      "titleOffset": 1257140,
+      "endOffset": 1264532,
+      "charCount": 7392
+    },
+    {
+      "index": 160,
+      "title": "第十八章 袁崇焕",
+      "titleOffset": 1264532,
+      "endOffset": 1272883,
+      "charCount": 8351
+    },
+    {
+      "index": 161,
+      "title": "第十九章 决心",
+      "titleOffset": 1272883,
+      "endOffset": 1280044,
+      "charCount": 7161
+    },
+    {
+      "index": 162,
+      "title": "第二十章 胜利 结局",
+      "titleOffset": 1280044,
+      "endOffset": 1282982,
+      "charCount": 2938
+    },
+    {
+      "index": 163,
+      "title": "柒 大结局",
+      "titleOffset": 1282982,
+      "endOffset": 1283001,
+      "charCount": 19
+    },
+    {
+      "index": 164,
+      "title": "朱由校篇",
+      "titleOffset": 1283001,
+      "endOffset": 1283026,
+      "charCount": 25
+    },
+    {
+      "index": 165,
+      "title": "第一章 皇太极",
+      "titleOffset": 1283026,
+      "endOffset": 1290508,
+      "charCount": 7482
+    },
+    {
+      "index": 166,
+      "title": "第二章 宁远，决战",
+      "titleOffset": 1290508,
+      "endOffset": 1303688,
+      "charCount": 13180
+    },
+    {
+      "index": 167,
+      "title": "朱由检篇",
+      "titleOffset": 1303688,
+      "endOffset": 1303849,
+      "charCount": 161
+    },
+    {
+      "index": 168,
+      "title": "第三章 疑惑",
+      "titleOffset": 1303849,
+      "endOffset": 1311106,
+      "charCount": 7257
+    },
+    {
+      "index": 169,
+      "title": "第四章 夜半歌声",
+      "titleOffset": 1311106,
+      "endOffset": 1318378,
+      "charCount": 7272
+    },
+    {
+      "index": 170,
+      "title": "第五章 算账",
+      "titleOffset": 1318378,
+      "endOffset": 1324845,
+      "charCount": 6467
+    },
+    {
+      "index": 171,
+      "title": "第六章 复起",
+      "titleOffset": 1324845,
+      "endOffset": 1335728,
+      "charCount": 10883
+    },
+    {
+      "index": 172,
+      "title": "第七章 杀人",
+      "titleOffset": 1335728,
+      "endOffset": 1345946,
+      "charCount": 10218
+    },
+    {
+      "index": 173,
+      "title": "第八章 坚持到底的人",
+      "titleOffset": 1345946,
+      "endOffset": 1356361,
+      "charCount": 10415
+    },
+    {
+      "index": 174,
+      "title": "第九章 阴谋",
+      "titleOffset": 1356361,
+      "endOffset": 1366203,
+      "charCount": 9842
+    },
+    {
+      "index": 175,
+      "title": "第十章 斗争技术",
+      "titleOffset": 1366203,
+      "endOffset": 1373385,
+      "charCount": 7182
+    },
+    {
+      "index": 176,
+      "title": "第十一章 投降？",
+      "titleOffset": 1373385,
+      "endOffset": 1384409,
+      "charCount": 11024
+    },
+    {
+      "index": 177,
+      "title": "第十二章 纯属偶然",
+      "titleOffset": 1384409,
+      "endOffset": 1394975,
+      "charCount": 10566
+    },
+    {
+      "index": 178,
+      "title": "第十三章 第二个猛人",
+      "titleOffset": 1394975,
+      "endOffset": 1404742,
+      "charCount": 9767
+    },
+    {
+      "index": 179,
+      "title": "第十四章 突围",
+      "titleOffset": 1404742,
+      "endOffset": 1415834,
+      "charCount": 11092
+    },
+    {
+      "index": 180,
+      "title": "第十五章 一个文雅的人",
+      "titleOffset": 1415834,
+      "endOffset": 1423574,
+      "charCount": 7740
+    },
+    {
+      "index": 181,
+      "title": "第十六章 孙传庭",
+      "titleOffset": 1423574,
+      "endOffset": 1431965,
+      "charCount": 8391
+    },
+    {
+      "index": 182,
+      "title": "第十七章 奇迹",
+      "titleOffset": 1431965,
+      "endOffset": 1442328,
+      "charCount": 10363
+    },
+    {
+      "index": 183,
+      "title": "第十八章 天才的计划",
+      "titleOffset": 1442328,
+      "endOffset": 1452928,
+      "charCount": 10600
+    },
+    {
+      "index": 184,
+      "title": "第十九章 选择",
+      "titleOffset": 1452928,
+      "endOffset": 1465232,
+      "charCount": 12304
+    },
+    {
+      "index": 185,
+      "title": "第二十章 没有选择",
+      "titleOffset": 1465232,
+      "endOffset": 1474026,
+      "charCount": 8794
+    },
+    {
+      "index": 186,
+      "title": "第二十一章 结束了？",
+      "titleOffset": 1474026,
+      "endOffset": 1478784,
+      "charCount": 4758
+    },
+    {
+      "index": 187,
+      "title": "后记",
+      "titleOffset": 1478784,
+      "endOffset": 1481255,
+      "charCount": 2471
+    }
+  ]
+}

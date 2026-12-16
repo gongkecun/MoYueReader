@@ -60,6 +60,8 @@ public final class SettingsPanel extends JPanel {
 
     private final List<SettingsWidgets.ThemeSwatch> themeSwatches = new ArrayList<SettingsWidgets.ThemeSwatch>();
     private final List<SettingsWidgets.WindowChip> windowChips = new ArrayList<SettingsWidgets.WindowChip>();
+    private final List<CardPanel> cards = new ArrayList<CardPanel>();
+    private JPanel contentPanel;
     private SettingsWidgets.ColorWellButton bgWell;
     private SettingsWidgets.ColorWellButton textWell;
     private JLabel contrastLabel;
@@ -71,7 +73,6 @@ public final class SettingsPanel extends JPanel {
     private SettingsWidgets.MiniSlider lineSlider;
     private JLabel sizeValue;
     private JLabel lineValue;
-    private SettingsWidgets.FontPreviewPanel fontPreview;
     private SettingsWidgets.OptionToggle pagedOption;
     private SettingsWidgets.OptionToggle smoothOption;
     private SettingsWidgets.KeyRecorder keyRecorder;
@@ -102,6 +103,7 @@ public final class SettingsPanel extends JPanel {
         setBackground(Ui.BG);
 
         JPanel content = new ScrollableWrapPanel(cardW + Ui.s(24));
+        contentPanel = content;
         content.setOpaque(false);
         content.setBorder(BorderFactory.createEmptyBorder(Ui.s(16), Ui.s(12), Ui.s(28), Ui.s(12)));
         buildCards(content);
@@ -225,12 +227,12 @@ public final class SettingsPanel extends JPanel {
         });
         JPanel autoTexts = vbox(
                 label("文字颜色随背景自动适配", 13f, Font.BOLD, Ui.INK),
-                label("关闭后可保留完全自定义的字色", 11.5f, Font.PLAIN, Ui.MUTED));
+                wrappedLabel("关闭后可保留完全自定义的字色", 11.5f, Font.PLAIN, Ui.MUTED, innerW - Ui.s(62)));
         card.add(fullWidth(spread(autoTexts, autoTextSwitch)));
         card.add(Box.createVerticalStrut(Ui.s(8)));
 
         contrastLabel = label("", 11.5f, Font.PLAIN, Ui.MUTED);
-        card.add(fullWidth(contrastLabel));
+        card.add(fullWidthGrow(contrastLabel));
         return finishCard(card);
     }
 
@@ -333,7 +335,7 @@ public final class SettingsPanel extends JPanel {
         card.add(fontCombo);
         card.add(Box.createVerticalStrut(Ui.s(5)));
         fontDescLabel = label("", 11.5f, Font.PLAIN, Ui.MUTED);
-        card.add(fullWidth(fontDescLabel));
+        card.add(fullWidthGrow(fontDescLabel));
         card.add(Box.createVerticalStrut(Ui.s(14)));
 
         // Font size
@@ -384,12 +386,6 @@ public final class SettingsPanel extends JPanel {
             }
         });
         card.add(fullWidth(withRange(lineSlider, formatTenths(minLineTenths()), formatTenths(maxLineTenths()))));
-        card.add(Box.createVerticalStrut(Ui.s(13)));
-
-        card.add(fullWidth(label("排版预览", 12.5f, Font.BOLD, Ui.INK_SOFT)));
-        card.add(Box.createVerticalStrut(Ui.s(6)));
-        fontPreview = new SettingsWidgets.FontPreviewPanel();
-        card.add(fullWidth(fontPreview));
         return finishCard(card);
     }
 
@@ -543,18 +539,13 @@ public final class SettingsPanel extends JPanel {
         });
         JPanel texts = vbox(
                 label("展示已阅读时间", 13f, Font.BOLD, Ui.INK),
-                label("在页码旁显示前台阅读时长，窗口不在前台时自动暂停。", 11.5f, Font.PLAIN, Ui.MUTED));
+                wrappedLabel("在页码旁显示前台阅读时长，窗口不在前台时自动暂停。", 11.5f, Font.PLAIN, Ui.MUTED,
+                        innerW - Ui.s(62)));
         card.add(fullWidth(spread(texts, showTimeSwitch)));
         card.add(Box.createVerticalStrut(Ui.s(12)));
-        JPanel note = new JPanel(new FlowLayout(FlowLayout.LEFT, Ui.s(6), 0));
-        note.setOpaque(false);
-        JLabel dot = new JLabel("●");
-        dot.setFont(Ui.font(7f, Font.PLAIN));
-        dot.setForeground(Ui.ACCENT);
-        JLabel autoSave = label("阅读进度自动保存已开启  ·  退出或隐藏前会额外强制落盘", 11.5f, Font.PLAIN, Ui.MUTED);
-        note.add(dot);
-        note.add(autoSave);
-        card.add(fullWidth(note));
+        JLabel autoSave = wrappedLabel("●  阅读进度自动保存已开启  ·  退出或隐藏前会额外强制落盘",
+                11.5f, Font.PLAIN, Ui.MUTED);
+        card.add(fullWidthGrow(autoSave));
         return finishCard(card);
     }
 
@@ -633,8 +624,9 @@ public final class SettingsPanel extends JPanel {
         bossHint.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
         card.add(bossHint);
         card.add(Box.createVerticalStrut(Ui.s(8)));
-        JLabel tip = label("单键（如 F9、`）或组合键（如 Ctrl + Shift + H）均可；按 Esc 取消录制。", 11.5f, Font.PLAIN, Ui.MUTED);
-        card.add(fullWidth(tip));
+        JLabel tip = wrappedLabel("单键（如 F9、`）或组合键（如 Ctrl + Shift + H）均可；按 Esc 取消录制。",
+                11.5f, Font.PLAIN, Ui.MUTED);
+        card.add(fullWidthGrow(tip));
         return finishCard(card);
     }
 
@@ -676,7 +668,6 @@ public final class SettingsPanel extends JPanel {
                 lineSlider.setValue((int) Math.round(s.getLineHeight() * 10));
             }
             lineValue.setText(String.format(Locale.ROOT, "%.1f", s.getLineHeight()));
-            fontPreview.update(s);
 
             pagedOption.setSelected(s.getPageTurnMode() == PageTurnMode.PAGED);
             smoothOption.setSelected(s.getPageTurnMode() == PageTurnMode.SMOOTH);
@@ -706,6 +697,7 @@ public final class SettingsPanel extends JPanel {
         } finally {
             refreshing = false;
         }
+        relayoutCards();
     }
 
     private void setBossHint(String text, Color color) {
@@ -714,11 +706,8 @@ public final class SettingsPanel extends JPanel {
             return;
         }
         lastBossHint = text;
-        bossHint.setText("<html>" + wrapHtml(text, bossHint.getFont(), innerW) + "</html>");
-        if (bossCard != null) {
-            resizeCard(bossCard);
-            bossCard.revalidate();
-        }
+        bossHint.setText("<html>" + wrapHtml(text, bossHint.getFont(), safeWrapWidth(innerW)) + "</html>");
+        relayoutCards();
     }
 
     private int windowWidthOf(int index) {
@@ -754,8 +743,8 @@ public final class SettingsPanel extends JPanel {
         card.add(fullWidth(titleRow));
         card.add(Box.createVerticalStrut(Ui.s(8)));
         Font descFont = Ui.font(12.5f, Font.PLAIN);
-        JLabel desc = new JLabel("<html><div style='line-height:1.58'>"
-                + wrapHtml(description, descFont, descW) + "</div></html>");
+        JLabel desc = new JLabel("<html>"
+                + wrapHtml(description, descFont, safeWrapWidth(descW)) + "</html>");
         desc.setFont(descFont);
         desc.setForeground(Ui.MUTED);
         card.add(fullWidth(desc));
@@ -764,11 +753,31 @@ public final class SettingsPanel extends JPanel {
     }
 
     private JComponent finishCard(CardPanel card) {
+        cards.add(card);
         resizeCard(card);
         return card;
     }
 
+    /**
+     * Re-measures every card. Dynamic labels (contrast, font description, boss-key state) receive
+     * their text after the card was built, so a height fixed at construction time would clip them.
+     */
+    private void relayoutCards() {
+        for (CardPanel card : cards) {
+            resizeCard(card);
+        }
+        if (contentPanel != null) {
+            contentPanel.revalidate();
+            contentPanel.repaint();
+        }
+    }
+
     private void resizeCard(CardPanel card) {
+        // An explicitly set preferred size shadows the computed one, so it has to be cleared
+        // before measuring; otherwise a card can never grow when its dynamic labels get text.
+        card.setPreferredSize(null);
+        card.setMinimumSize(null);
+        card.setMaximumSize(null);
         Dimension pref = card.getPreferredSize();
         Dimension size = new Dimension(cardW, pref.height);
         card.setPreferredSize(size);
@@ -876,6 +885,33 @@ public final class SettingsPanel extends JPanel {
         right.setAlignmentY(Component.CENTER_ALIGNMENT);
         JPanel row = hbox(left, Box.createHorizontalGlue(), right);
         return row;
+    }
+
+    /** Multi-line label whose height may grow after its text is set. */
+    private JLabel wrappedLabel(String text, float logicalSize, int style, Color color) {
+        return wrappedLabel(text, logicalSize, style, color, innerW);
+    }
+
+    private JLabel wrappedLabel(String text, float logicalSize, int style, Color color, int wrapWidth) {
+        JLabel l = label("", logicalSize, style, color);
+        l.setText("<html>" + wrapHtml(text, l.getFont(), safeWrapWidth(wrapWidth)) + "</html>");
+        l.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        return l;
+    }
+
+    /**
+     * The HTML view lays text out slightly wider than plain FontMetrics does, so a line broken at
+     * the exact width would be wrapped again by the view and leave a single orphan character.
+     */
+    private static int safeWrapWidth(int width) {
+        return Math.max(Ui.s(40), width - Ui.s(10));
+    }
+
+    /** Full-width component that is allowed to grow vertically when its content changes. */
+    private static JComponent fullWidthGrow(JComponent component) {
+        component.setAlignmentX(Component.LEFT_ALIGNMENT);
+        component.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        return component;
     }
 
     private static JComponent fullWidth(JComponent component) {

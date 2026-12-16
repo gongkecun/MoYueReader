@@ -82,16 +82,6 @@ public final class ReaderPanel extends JPanel {
         setBackground(Ui.BG);
         setOpaque(true);
         add(new LoadingView(), BorderLayout.CENTER);
-        addComponentListener(new java.awt.event.ComponentAdapter() {
-            @Override
-            public void componentResized(java.awt.event.ComponentEvent e) {
-                if (drawerOpen && drawerTimer != null && !drawerTimer.isRunning()) {
-                    drawerTargetWidth = drawerWidth();
-                    drawerCurrentWidth = drawerTargetWidth;
-                    revalidate();
-                }
-            }
-        });
         loadBook(chapterIndex);
     }
 
@@ -151,8 +141,20 @@ public final class ReaderPanel extends JPanel {
         drawerTargetWidth = 0;
         drawerOpen = false;
 
+        // The drawer is a child of the canvas and floats above it instead of squeezing it, so
+        // opening the settings drawer never changes the reading surface size and therefore never
+        // triggers a reflow. It has to be a child of the canvas rather than a sibling: the canvas
+        // is opaque, which makes Swing treat it as a painting origin that repaints itself directly
+        // and would paint straight over a sibling drawer.
+        canvas.setLayout(null);
+        canvas.add(drawer);
+        canvas.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                layoutDrawer();
+            }
+        });
         add(canvas, BorderLayout.CENTER);
-        add(drawer, BorderLayout.EAST);
         loaded = true;
         installDrawerTimer();
         revalidate();
@@ -226,7 +228,6 @@ public final class ReaderPanel extends JPanel {
         }
         drawerOpen = true;
         canvas.setControlsLocked(true);
-        canvas.setDrawerAnimating(true);
         drawerTargetWidth = drawerWidth();
         drawerTimer.start();
     }
@@ -236,7 +237,6 @@ public final class ReaderPanel extends JPanel {
             return;
         }
         drawerOpen = false;
-        canvas.setDrawerAnimating(true);
         drawerTargetWidth = 0;
         drawerTimer.start();
     }
@@ -244,7 +244,7 @@ public final class ReaderPanel extends JPanel {
     /** The drawer never takes more than the window can spare, so tiny windows stay usable. */
     private int drawerWidth() {
         int full = Ui.s(DRAWER_WIDTH_LOGICAL);
-        int available = getWidth();
+        int available = canvas == null ? getWidth() : canvas.getWidth();
         if (available <= 0) {
             return full;
         }
@@ -256,10 +256,8 @@ public final class ReaderPanel extends JPanel {
         if (Math.abs(diff) < 1.0) {
             drawerCurrentWidth = drawerTargetWidth;
             drawerTimer.stop();
-            revalidate();
-            repaint();
+            layoutDrawer();
             if (canvas != null) {
-                canvas.onDrawerAnimationFinished();
                 if (drawerOpen) {
                     canvas.setControlsLocked(true);
                 } else {
@@ -275,8 +273,21 @@ public final class ReaderPanel extends JPanel {
             step = diff > 0 ? 1 : -1;
         }
         drawerCurrentWidth += step;
-        revalidate();
-        repaint();
+        layoutDrawer();
+    }
+
+    /** Positions the drawer over the right edge of the canvas. */
+    private void layoutDrawer() {
+        if (canvas == null || drawer == null) {
+            return;
+        }
+        int w = canvas.getWidth();
+        int h = canvas.getHeight();
+        int dw = Math.max(0, Math.min(drawerCurrentWidth, w));
+        drawer.setBounds(w - dw, 0, dw, h);
+        drawer.setVisible(dw > 0);
+        drawer.revalidate();
+        canvas.repaint();
     }
 
     // ------------------------------------------------------------------
@@ -414,34 +425,27 @@ public final class ReaderPanel extends JPanel {
         return canvas;
     }
 
-    /** Right-hand settings panel whose preferred width is animated. */
+    /** Right-hand settings panel that floats above the reading canvas. */
     private final class DrawerPanel extends JPanel {
-        @Override
-        public Dimension getPreferredSize() {
-            return new Dimension(drawerCurrentWidth, 100);
-        }
-
-        @Override
-        public Dimension getMinimumSize() {
-            return new Dimension(0, 0);
-        }
-
-        @Override
-        public Dimension getMaximumSize() {
-            return new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        DrawerPanel() {
+            setOpaque(true);
+            setBorder(BorderFactory.createEmptyBorder(0, Ui.s(16), 0, 0));
         }
 
         @Override
         protected void paintComponent(Graphics g0) {
             super.paintComponent(g0);
-            if (drawerCurrentWidth > 0) {
-                Graphics2D g = (Graphics2D) g0.create();
-                try {
-                    g.setColor(Ui.BORDER);
-                    g.fillRect(0, 0, 1, getHeight());
-                } finally {
-                    g.dispose();
-                }
+            Graphics2D g = (Graphics2D) g0.create();
+            try {
+                int h = getHeight();
+                // Soft shadow on the left edge so the drawer reads as floating above the page.
+                int shadowW = Ui.s(16);
+                g.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 26), shadowW, 0, new Color(0, 0, 0, 0)));
+                g.fillRect(0, 0, shadowW, h);
+                g.setColor(Ui.BORDER);
+                g.fillRect(shadowW, 0, 1, h);
+            } finally {
+                g.dispose();
             }
         }
     }

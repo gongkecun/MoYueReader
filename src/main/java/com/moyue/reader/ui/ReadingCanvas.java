@@ -94,8 +94,6 @@ public final class ReadingCanvas extends JComponent {
     private Timer maskTimer;
     private float maskPhase;
     private boolean disposed;
-    private boolean drawerAnimating;
-    private long animatingSince;
     private boolean reflowing;
     private boolean pendingReflow;
     private boolean layoutStale;
@@ -160,7 +158,7 @@ public final class ReadingCanvas extends JComponent {
                 }
                 if (layout == null && activeBuilds == 0) {
                     tryInitialize();
-                } else if (!isDrawerBusy()) {
+                } else {
                     layoutStale = true;
                     reflowTimer.restart();
                 }
@@ -285,9 +283,6 @@ public final class ReadingCanvas extends JComponent {
             return;
         }
         layoutStale = true;
-        if (isDrawerBusy()) {
-            return;
-        }
         if (activeBuilds > 0) {
             pendingReflow = true;
             if (urgent && activeBuilds < 2) {
@@ -351,7 +346,7 @@ public final class ReadingCanvas extends JComponent {
                 if (!reflowing) {
                     maskTimer.stop();
                 }
-                if (stale && !isDrawerBusy()) {
+                if (stale) {
                     requestReflow(true);
                 } else {
                     repaint();
@@ -787,7 +782,7 @@ public final class ReadingCanvas extends JComponent {
             g.setColor(bg);
             g.fillRect(0, 0, w, h);
 
-            if (!reflowing && !isDrawerBusy() && layout != null && (layoutW != w || layoutH != h)) {
+            if (!reflowing && layout != null && (layoutW != w || layoutH != h)) {
                 requestReflow(true);
             }
 
@@ -1097,25 +1092,6 @@ public final class ReadingCanvas extends JComponent {
 
     private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
-    }
-
-    // Methods used by ReaderPanel to coordinate drawer animation without reflow stutter.
-    public void setDrawerAnimating(boolean animating) {
-        this.drawerAnimating = animating;
-        this.animatingSince = System.nanoTime();
-        if (animating) {
-            layoutStale = true;
-        }
-    }
-
-    /** True while the drawer slides; a stalled animation must never block reflow forever. */
-    private boolean isDrawerBusy() {
-        return drawerAnimating && (System.nanoTime() - animatingSince) < 2_000_000_000L;
-    }
-
-    public void onDrawerAnimationFinished() {
-        drawerAnimating = false;
-        requestReflow(true);
     }
 
     public boolean isReflowing() {
