@@ -16,6 +16,7 @@ import java.awt.geom.RoundRectangle2D;
 /** Lightweight non-blocking notification pill at the bottom of the main window. */
 public final class Toast {
     private static JWindow current;
+    private static Timer currentTimer;
 
     private Toast() {
     }
@@ -84,7 +85,8 @@ public final class Toast {
         window.setVisible(true);
         final boolean fade = fadeEnabled;
         final int[] step = {0};
-        Timer timer = new Timer(24, null);
+        final Timer timer = new Timer(24, null);
+        currentTimer = timer;
         timer.addActionListener(e -> {
             step[0]++;
             if (fade) {
@@ -100,6 +102,9 @@ public final class Toast {
             }
             if (step[0] > 92) {
                 timer.stop();
+                if (currentTimer == timer) {
+                    currentTimer = null;
+                }
                 if (current == window) {
                     current = null;
                 }
@@ -110,6 +115,10 @@ public final class Toast {
     }
 
     private static void dismissCurrent() {
+        if (currentTimer != null) {
+            currentTimer.stop();
+            currentTimer = null;
+        }
         if (current != null) {
             current.dispose();
             current = null;

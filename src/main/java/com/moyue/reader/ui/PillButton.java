@@ -31,6 +31,7 @@ public final class PillButton extends JButton {
     private float target;
     private Timer timer;
     private boolean square;
+    private int squareLogicalSize = 36;
 
     public PillButton(String text, String iconName) {
         super(text == null ? "" : text);
@@ -113,11 +114,13 @@ public final class PillButton extends JButton {
 
     public PillButton square(int logicalSize) {
         this.square = true;
+        this.squareLogicalSize = Math.max(16, logicalSize);
         this.padLeft = 0;
         this.padRight = 0;
         this.padY = 0;
-        setPreferredSize(new Dimension(Ui.s(logicalSize), Ui.s(logicalSize)));
-        setMinimumSize(getPreferredSize());
+        Dimension d = new Dimension(Ui.s(this.squareLogicalSize), Ui.s(this.squareLogicalSize));
+        setPreferredSize(d);
+        setMinimumSize(d);
         return this;
     }
 
@@ -186,7 +189,7 @@ public final class PillButton extends JButton {
     @Override
     public Dimension getPreferredSize() {
         if (square) {
-            return new Dimension(Ui.s(36), Ui.s(36));
+            return new Dimension(Ui.s(squareLogicalSize), Ui.s(squareLogicalSize));
         }
         Font font = getButtonFont();
         FontMetrics fm = getFontMetrics(font);

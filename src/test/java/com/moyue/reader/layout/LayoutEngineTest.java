@@ -12,6 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LayoutEngineTest {
@@ -134,6 +135,40 @@ class LayoutEngineTest {
         assertFalse(layout.getAtoms().isEmpty());
         assertEquals(1, layout.getPaged().getPageCount());
         assertTrue(layout.getContinuous().getTotalHeight() >= 700);
+    }
+
+    @Test
+    void buildSupportsCooperativeCancellation() {
+        Book book = makeBook();
+        LayoutSet cancelled = LayoutEngine.build(book, style(20), 560, 780, 0, () -> true);
+        assertNull(cancelled);
+
+        LayoutSet completed = LayoutEngine.build(book, style(20), 560, 780, 0, () -> false);
+        assertNotNull(completed);
+        assertTrue(completed.getPaged().getPageCount() >= 3);
+    }
+
+    @Test
+    void binarySearchLookupsMatchAllChaptersAndPages() {
+        Book book = makeBook();
+        LayoutSet layout = LayoutEngine.build(book, style(20), 560, 780, 0);
+        for (int ci = 0; ci < book.getChapters().size(); ci++) {
+            int start = layout.chapterStartOffset(ci);
+            assertEquals(book.getChapters().get(ci).getTitleOffset(), start);
+            assertEquals(ci, layout.chapterIndexForOffset(start));
+            int atomIdx = layout.atomIndexForOffset(start);
+            assertTrue(atomIdx >= 0 && atomIdx < layout.getAtoms().size());
+            assertEquals(start, layout.getAtoms().get(atomIdx).offsetStart);
+            int page = layout.getPaged().pageForAnchor(start);
+            assertEquals(start, layout.getPaged().firstOffset(page));
+        }
+        // Every page's firstOffset must map right back to that page via binary search.
+        PagedLayout paged = layout.getPaged();
+        for (int p = 0; p < paged.getPageCount(); p++) {
+            int first = paged.firstOffset(p);
+            int found = paged.pageForAnchor(first);
+            assertEquals(first, paged.firstOffset(found));
+        }
     }
 
     private static void assertPageStartsWith(LayoutSet layout, int anchor) {

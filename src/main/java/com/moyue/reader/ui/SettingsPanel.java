@@ -133,6 +133,12 @@ public final class SettingsPanel extends JPanel {
 
     @Override
     public void removeNotify() {
+        if (sizeDebounce != null) {
+            sizeDebounce.stop();
+        }
+        if (lineDebounce != null) {
+            lineDebounce.stop();
+        }
         ctx.removeSettingsListener(listener);
         super.removeNotify();
     }

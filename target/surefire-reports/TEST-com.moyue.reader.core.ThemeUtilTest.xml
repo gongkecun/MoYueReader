@@ -1,63 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.moyue.reader.core.ThemeUtilTest" time="0.003" tests="3" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.moyue.reader.core.ThemeUtilTest" time="0.004" tests="3" errors="0" skipped="0" failures="0">
   <properties>
-    <property name="java.specification.version" value="17"/>
-    <property name="sun.cpu.isalist" value="amd64"/>
-    <property name="sun.jnu.encoding" value="GBK"/>
-    <property name="java.class.path" value="D:\Codex\Reader\target\test-classes;D:\Codex\Reader\target\classes;D:\JAVA_Library\repository\com\formdev\flatlaf\3.4.1\flatlaf-3.4.1.jar;D:\JAVA_Library\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;D:\JAVA_Library\repository\org\jsoup\jsoup\1.15.4\jsoup-1.15.4.jar;D:\JAVA_Library\repository\com\github\kwhat\jnativehook\2.2.2\jnativehook-2.2.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter\5.10.2\junit-jupiter-5.10.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter-api\5.10.2\junit-jupiter-api-5.10.2.jar;D:\JAVA_Library\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;D:\JAVA_Library\repository\org\junit\platform\junit-platform-commons\1.10.2\junit-platform-commons-1.10.2.jar;D:\JAVA_Library\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter-params\5.10.2\junit-jupiter-params-5.10.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter-engine\5.10.2\junit-jupiter-engine-5.10.2.jar;D:\JAVA_Library\repository\org\junit\platform\junit-platform-engine\1.10.2\junit-platform-engine-1.10.2.jar;"/>
+    <property name="gopherProxySet" value="false"/>
+    <property name="awt.toolkit" value="sun.lwawt.macosx.LWCToolkit"/>
+    <property name="socksProxyHost" value="127.0.0.1"/>
+    <property name="http.proxyHost" value="127.0.0.1"/>
+    <property name="java.specification.version" value="1.8"/>
+    <property name="file.encoding.pkg" value="sun.io"/>
+    <property name="sun.cpu.isalist" value=""/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/Users/apple/Desktop/JavaProjects/MoYueReader/target/test-classes:/Users/apple/Desktop/JavaProjects/MoYueReader/target/classes:/Users/apple/.m2/repository/com/formdev/flatlaf/3.4.1/flatlaf-3.4.1.jar:/Users/apple/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/Users/apple/.m2/repository/org/jsoup/jsoup/1.15.4/jsoup-1.15.4.jar:/Users/apple/.m2/repository/com/github/kwhat/jnativehook/2.2.2/jnativehook-2.2.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.2/junit-jupiter-5.10.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.2/junit-jupiter-api-5.10.2.jar:/Users/apple/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/Users/apple/.m2/repository/org/junit/platform/junit-platform-commons/1.10.2/junit-platform-commons-1.10.2.jar:/Users/apple/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.2/junit-jupiter-params-5.10.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.2/junit-jupiter-engine-5.10.2.jar:/Users/apple/.m2/repository/org/junit/platform/junit-platform-engine/1.10.2/junit-platform-engine-1.10.2.jar:"/>
+    <property name="https.proxyPort" value="7890"/>
     <property name="java.vm.vendor" value="Oracle Corporation"/>
     <property name="sun.arch.data.model" value="64"/>
-    <property name="user.variant" value=""/>
+    <property name="sun.font.fontmanager" value="sun.font.CFontManager"/>
     <property name="java.vendor.url" value="https://java.oracle.com/"/>
     <property name="user.timezone" value="Asia/Shanghai"/>
-    <property name="os.name" value="Windows 11"/>
-    <property name="java.vm.specification.version" value="17"/>
-    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="java.vm.specification.version" value="1.8"/>
+    <property name="os.name" value="Mac OS X"/>
     <property name="user.country" value="CN"/>
-    <property name="sun.boot.library.path" value="D:\Program Files\Java\jdk-17\bin"/>
-    <property name="sun.java.command" value="C:\Users\Kecun\AppData\Local\Temp\surefire8750641144873815672\surefirebooter-20261217000000408_3.jar C:\Users\Kecun\AppData\Local\Temp\surefire8750641144873815672 2026-12-17T00-00-00_215-jvmRun1 surefire-20261217000000408_1tmp surefire_0-20261217000000408_2tmp"/>
-    <property name="jdk.debug" value="release"/>
-    <property name="surefire.test.class.path" value="D:\Codex\Reader\target\test-classes;D:\Codex\Reader\target\classes;D:\JAVA_Library\repository\com\formdev\flatlaf\3.4.1\flatlaf-3.4.1.jar;D:\JAVA_Library\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar;D:\JAVA_Library\repository\org\jsoup\jsoup\1.15.4\jsoup-1.15.4.jar;D:\JAVA_Library\repository\com\github\kwhat\jnativehook\2.2.2\jnativehook-2.2.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter\5.10.2\junit-jupiter-5.10.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter-api\5.10.2\junit-jupiter-api-5.10.2.jar;D:\JAVA_Library\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;D:\JAVA_Library\repository\org\junit\platform\junit-platform-commons\1.10.2\junit-platform-commons-1.10.2.jar;D:\JAVA_Library\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter-params\5.10.2\junit-jupiter-params-5.10.2.jar;D:\JAVA_Library\repository\org\junit\jupiter\junit-jupiter-engine\5.10.2\junit-jupiter-engine-5.10.2.jar;D:\JAVA_Library\repository\org\junit\platform\junit-platform-engine\1.10.2\junit-platform-engine-1.10.2.jar;"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib"/>
+    <property name="sun.java.command" value="/Users/apple/Desktop/JavaProjects/MoYueReader/target/surefire/surefirebooter-20261217141709803_3.jar /Users/apple/Desktop/JavaProjects/MoYueReader/target/surefire 2026-12-17T14-17-09_757-jvmRun1 surefire-20261217141709803_1tmp surefire_0-20261217141709803_2tmp"/>
+    <property name="http.nonProxyHosts" value="100ime-iat-api.xfyun.cn|*.100ime-iat-api.xfyun.cn|localhost|*.localhost|local|*.local|yansd666.com|*.yansd666.com"/>
+    <property name="surefire.test.class.path" value="/Users/apple/Desktop/JavaProjects/MoYueReader/target/test-classes:/Users/apple/Desktop/JavaProjects/MoYueReader/target/classes:/Users/apple/.m2/repository/com/formdev/flatlaf/3.4.1/flatlaf-3.4.1.jar:/Users/apple/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/Users/apple/.m2/repository/org/jsoup/jsoup/1.15.4/jsoup-1.15.4.jar:/Users/apple/.m2/repository/com/github/kwhat/jnativehook/2.2.2/jnativehook-2.2.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.2/junit-jupiter-5.10.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.2/junit-jupiter-api-5.10.2.jar:/Users/apple/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/Users/apple/.m2/repository/org/junit/platform/junit-platform-commons/1.10.2/junit-platform-commons-1.10.2.jar:/Users/apple/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.2/junit-jupiter-params-5.10.2.jar:/Users/apple/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.2/junit-jupiter-engine-5.10.2.jar:/Users/apple/.m2/repository/org/junit/platform/junit-platform-engine/1.10.2/junit-platform-engine-1.10.2.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
-    <property name="user.home" value="C:\Users\Kecun"/>
+    <property name="user.home" value="/Users/apple"/>
     <property name="user.language" value="zh"/>
     <property name="java.specification.vendor" value="Oracle Corporation"/>
-    <property name="java.version.date" value="2024-07-16"/>
-    <property name="java.home" value="D:\Program Files\Java\jdk-17"/>
-    <property name="file.separator" value="\"/>
-    <property name="basedir" value="D:\Codex\Reader"/>
-    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="java.home" value="/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre"/>
+    <property name="basedir" value="/Users/apple/Desktop/JavaProjects/MoYueReader"/>
+    <property name="https.proxyHost" value="127.0.0.1"/>
+    <property name="file.separator" value="/"/>
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.awt.graphicsenv" value="sun.awt.CGraphicsEnvironment"/>
     <property name="java.awt.headless" value="true"/>
-    <property name="surefire.real.class.path" value="C:\Users\Kecun\AppData\Local\Temp\surefire8750641144873815672\surefirebooter-20261217000000408_3.jar"/>
-    <property name="user.script" value=""/>
+    <property name="surefire.real.class.path" value="/Users/apple/Desktop/JavaProjects/MoYueReader/target/surefire/surefirebooter-20261217141709803_3.jar"/>
+    <property name="sun.boot.class.path" value="/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/resources.jar:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/rt.jar:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/jsse.jar:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/jce.jar:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/charsets.jar:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/jfr.jar:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/classes"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
-    <property name="java.runtime.version" value="17.0.12+8-LTS-286"/>
-    <property name="user.name" value="Kecun"/>
-    <property name="path.separator" value=";"/>
-    <property name="os.version" value="10.0"/>
+    <property name="ftp.nonProxyHosts" value="100ime-iat-api.xfyun.cn|*.100ime-iat-api.xfyun.cn|localhost|*.localhost|local|*.local|yansd666.com|*.yansd666.com"/>
+    <property name="java.runtime.version" value="1.8.0_471-b09"/>
+    <property name="user.name" value="apple"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="27.0.1"/>
+    <property name="java.endorsed.dirs" value="/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/endorsed"/>
     <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
     <property name="file.encoding" value="UTF-8"/>
     <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
-    <property name="localRepository" value="D:\JAVA_Library\repository"/>
-    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
-    <property name="java.io.tmpdir" value="C:\Users\Kecun\AppData\Local\Temp\"/>
-    <property name="java.version" value="17.0.12"/>
-    <property name="user.dir" value="D:\Codex\Reader"/>
-    <property name="os.arch" value="amd64"/>
+    <property name="localRepository" value="/Users/apple/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugreport.sun.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="/var/folders/mx/rmqycwps7g9d89rkmdjqkcp80000gn/T/"/>
+    <property name="java.version" value="1.8.0_471"/>
+    <property name="user.dir" value="/Users/apple/Desktop/JavaProjects/MoYueReader"/>
+    <property name="os.arch" value="aarch64"/>
+    <property name="socksProxyPort" value="7890"/>
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
-    <property name="sun.os.patch.level" value=""/>
-    <property name="native.encoding" value="GBK"/>
-    <property name="java.library.path" value="D:\Program Files\Java\jdk-17\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;D;D:\Program Files\WorkBuddy\versions\5.13.1\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin;C:\Users\Kecun\.workbuddy\binaries\node\versions\22.23.4-6;C:\Users\Kecun\.workbuddy\binaries\node\versions\.locks;C:\Users\Kecun\.workbuddy\binaries\python\versions\3.13.12;C:\Users\Kecun\.workbuddy\binaries\node\cli-connector-packages;C:\Users\Kecun\.workbuddy\binaries\python\envs\default\Scripts;C:\Users\Kecun\.workbuddy\external-packages\pdf-cli;D;D:\Program Files\WorkBuddy\versions\5.13.1\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin;D:\Program Files\WorkBuddy\versions\5.13.1\resources\vendor\PortableGit\mingw64\bin;D:\Program Files\WorkBuddy\versions\5.13.1\resources\vendor\PortableGit\usr\bin;C:\Users\Kecun\bin;D:\Program Files\WorkBuddy\versions\5.13.1\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin;C:\Users\Kecun\.workbuddy\plugins\cache\workbuddy-builtin\weixinpay\1.11.107\bin;C:\Users\Kecun\.workbuddy\binaries\node\versions\22.23.4-6;C:\Users\Kecun\.workbuddy\binaries\node\versions\.locks;C:\Users\Kecun\.workbuddy\binaries\python\versions\3.13.12;C:\Users\Kecun\.workbuddy\binaries\node\cli-connector-packages;C:\Users\Kecun\.workbuddy\binaries\python\envs\default\Scripts;C:\Users\Kecun\.workbuddy\external-packages\pdf-cli;C:\Users\Kecun\.workbuddy\binaries\node\versions\22.23.4-6;C:\Users\Kecun\.workbuddy\binaries\node\versions\.locks;C:\Users\Kecun\AppData\Local\Programs\Python\Python37\Scripts\;C:\Users\Kecun\AppData\Local\Programs\Python\Python37\;D:\Program Files\Python311\Scripts\;D:\Program Files\Python311\;D:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.0\bin;D:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.0\libnvvp;D:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.1\bin;D:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.1\libnvvp;C:\Program Files\NVIDIA Corporation\NVSMI;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;D:\Program Files (x86)\Graphviz2.38\bin;D:\ffmpeg\bin;D:\Program Files\HDF_Group\HDF5\1.12.0\bin\;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;D:\Program Files\MongoDB\Server\4.4\bin;C:\Program Files\Graphviz\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2021.1.1\;C:\Program Files\MySQL\MySQL Server 8.0\bin;C:\Program Files\NVIDIA Corporation\NVIDIA app\NvDLISR;D:\Program Files\Git\cmd;D:\JAVA_Library\apache-maven-3.9.9\bin;D:\Program Files\Java\jdk-17\bin;D:\Program Files\nodejs\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;D:\Program Files (x86)\NetSarang\Xshell 8\;D:\Program Files (x86)\NetSarang\Xftp 8\;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\Kecun\AppData\Local\Microsoft\WindowsApps;D:\Program Files\JetBrains\PyCharm 2019.2.1\bin;D:\Program Files\JetBrains\IntelliJ IDEA 2019.2.2\bin;C:\Users\Kecun\AppData\Local\GitHubDesktop\bin;C:\Users\Kecun\AppData\Local\Microsoft\WindowsApps;D:\Program Files\JetBrains\IntelliJ IDEA 2024.1.4\bin;C:\Users\Kecun\.dotnet\tools;C:\Users\Kecun\AppData\Local\Programs\EmEditor;D:\Program Files\JetBrains\PyCharm 2024.1.3\bin;C:\Users\Kecun\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Kecun\AppData\Roaming\npm;C:\Users\Kecun\.workbuddy\binaries\PortableGit\versions\1.3.0\bin;C:\Users\Kecun\.workbuddy\binaries\PortableGit\versions\1.3.0\usr\bin;."/>
-    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.awt.printerjob" value="sun.lwawt.macosx.CPrinterJob"/>
+    <property name="sun.os.patch.level" value="unknown"/>
+    <property name="java.library.path" value="/Users/apple/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/>
+    <property name="java.vm.info" value="mixed mode"/>
     <property name="java.vendor" value="Oracle Corporation"/>
-    <property name="java.vm.version" value="17.0.12+8-LTS-286"/>
-    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
-    <property name="java.class.version" value="61.0"/>
+    <property name="java.vm.version" value="25.471-b09"/>
+    <property name="java.specification.maintenance.version" value="6"/>
+    <property name="java.ext.dirs" value="/Users/apple/Library/Java/Extensions:/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home/jre/lib/ext:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeBig"/>
+    <property name="java.class.version" value="52.0"/>
+    <property name="socksNonProxyHosts" value="100ime-iat-api.xfyun.cn|*.100ime-iat-api.xfyun.cn|localhost|*.localhost|local|*.local|yansd666.com|*.yansd666.com"/>
+    <property name="http.proxyPort" value="7890"/>
   </properties>
-  <testcase name="autoTextColourKeepsLightAndDarkBackgroundsReadable" classname="com.moyue.reader.core.ThemeUtilTest" time="0.001"/>
-  <testcase name="presetsAreWellFormedAndReadable" classname="com.moyue.reader.core.ThemeUtilTest" time="0.0"/>
-  <testcase name="parsesHexColoursIncludingShortForm" classname="com.moyue.reader.core.ThemeUtilTest" time="0.001"/>
+  <testcase name="autoTextColourKeepsLightAndDarkBackgroundsReadable" classname="com.moyue.reader.core.ThemeUtilTest" time="0.003"/>
+  <testcase name="presetsAreWellFormedAndReadable" classname="com.moyue.reader.core.ThemeUtilTest" time="0.001"/>
+  <testcase name="parsesHexColoursIncludingShortForm" classname="com.moyue.reader.core.ThemeUtilTest" time="0.0"/>
 </testsuite>

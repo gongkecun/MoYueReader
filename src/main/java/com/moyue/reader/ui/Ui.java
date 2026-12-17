@@ -7,6 +7,7 @@ import com.moyue.reader.core.ThemeUtil;
 import javax.swing.UIManager;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.Graphics2D;
@@ -14,6 +15,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Shared visual language: palette, fonts, scale and rendering hints. */
 public final class Ui {
@@ -42,12 +44,24 @@ public final class Ui {
     private static String serifFamily = "Serif";
     private static String monoFamily = "Monospaced";
     private static Set<String> available = new HashSet<String>();
+    private static final ConcurrentHashMap<String, Font> FONT_CACHE = new ConcurrentHashMap<String, Font>();
 
     private Ui() {
     }
 
     public static void install() {
         FlatLightLaf.setup();
+        String[] names = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
+        available = new HashSet<String>(names.length * 2);
+        for (String name : names) {
+            available.add(name.toLowerCase(Locale.ROOT));
+        }
+        uiFamily = resolveUiFamily();
+        serifFamily = resolveSerifFamily();
+        monoFamily = resolveMonoFamily();
+        scale = UIScale.scale(1f);
+        FONT_CACHE.clear();
+
         UIManager.put("Component.arc", 12);
         UIManager.put("Button.arc", 12);
         UIManager.put("TextComponent.arc", 12);
@@ -60,24 +74,14 @@ public final class Ui {
         UIManager.put("ScrollBar.thumb", new Color(0xA9, 0xA2, 0x94, 130));
         UIManager.put("ScrollBar.hoverThumbColor", new Color(0x7E, 0x78, 0x6C, 170));
         UIManager.put("ScrollPane.border", javax.swing.BorderFactory.createEmptyBorder());
-        UIManager.put("OptionPane.messageFont", new Font(resolveUiFamily(), Font.PLAIN, 14));
-        UIManager.put("OptionPane.buttonFont", new Font(resolveUiFamily(), Font.PLAIN, 14));
-        UIManager.put("ToolTip.font", new Font(resolveUiFamily(), Font.PLAIN, 12));
-
-        String[] names = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-        available = new HashSet<String>();
-        for (String name : names) {
-            available.add(name.toLowerCase(Locale.ROOT));
-        }
-        uiFamily = resolveUiFamily();
-        serifFamily = resolveSerifFamily();
-        monoFamily = resolveMonoFamily();
-        scale = UIScale.scale(1f);
+        UIManager.put("OptionPane.messageFont", new Font(uiFamily, Font.PLAIN, 14));
+        UIManager.put("OptionPane.buttonFont", new Font(uiFamily, Font.PLAIN, 14));
+        UIManager.put("ToolTip.font", new Font(uiFamily, Font.PLAIN, 12));
     }
 
     private static String firstAvailable(String... candidates) {
         for (String candidate : candidates) {
-            if (candidate.contains(" ") || available.contains(candidate.toLowerCase(Locale.ROOT))) {
+            if (available.contains(candidate.toLowerCase(Locale.ROOT))) {
                 return candidate;
             }
         }
@@ -130,15 +134,54 @@ public final class Ui {
 
     /** UI font sizes are expressed in logical pixels and scaled once. */
     public static Font font(int logicalSize, int style) {
-        return new Font(uiFamily, style, Math.max(8, Math.round(logicalSize * scale())));
+        return cachedFont(uiFamily, style, Math.max(8, Math.round(logicalSize * scale())));
     }
 
     public static Font font(float logicalSize, int style) {
-        return new Font(uiFamily, style, Math.max(8, Math.round(logicalSize * scale())));
+        return cachedFont(uiFamily, style, Math.max(8, Math.round(logicalSize * scale())));
     }
 
     public static Font serif(float logicalSize, int style) {
-        return new Font(serifFamily, style, Math.max(8, Math.round(logicalSize * scale())));
+        return cachedFont(serifFamily, style, Math.max(8, Math.round(logicalSize * scale())));
+    }
+
+    private static Font cachedFont(String family, int style, int pxSize) {
+        String key = family + "|" + style + "|" + pxSize;
+        Font cached = FONT_CACHE.get(key);
+        if (cached == null) {
+            cached = new Font(family, style, pxSize);
+            FONT_CACHE.putIfAbsent(key, cached);
+        }
+        return cached;
+    }
+
+    /** Binary-search text truncation with ellipsis to avoid O(n^2) string allocations during painting. */
+    public static String ellipsize(String text, FontMetrics fm, int maxWidth) {
+        if (text == null || text.isEmpty()) {
+            return "";
+        }
+        if (maxWidth <= 0) {
+            return "…";
+        }
+        if (fm.stringWidth(text) <= maxWidth) {
+            return text;
+        }
+        String suffix = "…";
+        int suffixW = fm.stringWidth(suffix);
+        if (suffixW >= maxWidth) {
+            return suffix;
+        }
+        int lo = 0;
+        int hi = text.length();
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (fm.stringWidth(text.substring(0, mid)) + suffixW <= maxWidth) {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return text.substring(0, lo) + suffix;
     }
 
     public static Color alpha(Color color, double alpha) {

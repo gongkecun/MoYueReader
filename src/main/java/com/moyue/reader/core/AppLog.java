@@ -18,6 +18,7 @@ import java.util.Date;
 public final class AppLog {
     private static final long MAX_BYTES = 3L * 1024L * 1024L;
     private static final Object LOCK = new Object();
+    private static final SimpleDateFormat TIMESTAMP_FMT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
     private static volatile Path logFile;
 
     private AppLog() {
@@ -62,18 +63,22 @@ public final class AppLog {
 
     private static void write(String level, String message, Throwable error) {
         Path file = logFile;
-        String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new Date());
         String thread = Thread.currentThread().getName();
-        StringBuilder line = new StringBuilder();
-        line.append(timestamp).append(' ').append(level).append(" [").append(thread).append("] ")
-                .append(message == null ? "" : message);
+        Date now = new Date();
+        String stackTrace = null;
         if (error != null) {
             StringWriter sw = new StringWriter();
             error.printStackTrace(new PrintWriter(sw));
-            line.append(System.lineSeparator()).append(sw.toString().trim());
+            stackTrace = sw.toString().trim();
         }
-        line.append(System.lineSeparator());
         synchronized (LOCK) {
+            StringBuilder line = new StringBuilder(128);
+            line.append(TIMESTAMP_FMT.format(now)).append(' ').append(level).append(" [").append(thread).append("] ")
+                    .append(message == null ? "" : message);
+            if (stackTrace != null) {
+                line.append(System.lineSeparator()).append(stackTrace);
+            }
+            line.append(System.lineSeparator());
             if (file == null) {
                 System.err.print(line.toString());
                 return;

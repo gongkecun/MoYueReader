@@ -7,7 +7,6 @@ import com.github.kwhat.jnativehook.keyboard.NativeKeyListener;
 import com.moyue.reader.model.AppSettings;
 
 import java.awt.KeyEventDispatcher;
-import java.awt.event.KeyEvent;
 import java.awt.KeyboardFocusManager;
 import java.awt.event.KeyEvent;
 import java.util.Collections;

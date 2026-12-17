@@ -90,7 +90,7 @@ final class HtmlExtractor {
         if (DROP_TAGS.contains(tag)) {
             return blocks;
         }
-        if (tag.matches("h[1-6]")) {
+        if (isHeadingTag(tag)) {
             int level = tag.charAt(1) - '0';
             List<Inline> runs = inlineRuns(el);
             if (!runs.isEmpty()) {
@@ -403,11 +403,12 @@ final class HtmlExtractor {
         return ".img";
     }
 
+    private static boolean isHeadingTag(String tag) {
+        return tag.length() == 2 && tag.charAt(0) == 'h' && tag.charAt(1) >= '1' && tag.charAt(1) <= '6';
+    }
+
     static String normalizeInline(String raw) {
-        if (raw == null) {
-            return "";
-        }
-        return raw.replace('\u00A0', ' ').replace('\u3000', ' ').replaceAll("\\s+", " ").trim();
+        return ParserSupport.stripSpace(raw);
     }
 
     private static final class RunAccumulator {

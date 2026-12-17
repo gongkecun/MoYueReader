@@ -543,11 +543,12 @@ public final class ChapterPopup {
         }
         String query = searchField == null || searchField.getText() == null ? "" : searchField.getText().trim();
         String normalized = query.toLowerCase(Locale.ROOT);
+        String[] keywords = normalized.isEmpty() ? null : normalized.split("\\s+");
         int previous = list.getSelectedIndex() >= 0 && list.getSelectedIndex() < model.size()
                 ? model.get(list.getSelectedIndex()).index : -1;
         model.clear();
         for (ChapterIndexCache.Item item : index.chapters) {
-            if (normalized.isEmpty() || matches(item, normalized)) {
+            if (keywords == null || matches(item, keywords)) {
                 model.addElement(new Entry(item));
             }
         }
@@ -576,10 +577,10 @@ public final class ChapterPopup {
         updatePreview();
     }
 
-    private static boolean matches(ChapterIndexCache.Item item, String normalizedQuery) {
+    private static boolean matches(ChapterIndexCache.Item item, String[] keywords) {
         String title = item.title == null ? "" : item.title.toLowerCase(Locale.ROOT);
         String number = String.valueOf(item.index + 1);
-        for (String keyword : normalizedQuery.split("\\s+")) {
+        for (String keyword : keywords) {
             if (keyword.isEmpty()) {
                 continue;
             }
@@ -699,7 +700,7 @@ public final class ChapterPopup {
                 g.setColor(selected ? Ui.INK : Ui.INK_SOFT);
                 FontMetrics fm = g.getFontMetrics();
                 int maxW = w - textX - Ui.s(10) - countW;
-                String draw = ellipsize(title, fm, maxW);
+                String draw = Ui.ellipsize(title, fm, maxW);
                 g.drawString(draw, textX, (h - fm.getHeight()) / 2 + fm.getAscent());
             } finally {
                 g.dispose();
@@ -711,18 +712,6 @@ public final class ChapterPopup {
                 return String.format(Locale.ROOT, "%.1f 万字", chars / 10000.0);
             }
             return chars + " 字";
-        }
-
-        private static String ellipsize(String text, FontMetrics fm, int maxWidth) {
-            if (fm.stringWidth(text) <= maxWidth) {
-                return text;
-            }
-            String suffix = "…";
-            int end = text.length();
-            while (end > 0 && fm.stringWidth(text.substring(0, end) + suffix) > maxWidth) {
-                end--;
-            }
-            return text.substring(0, Math.max(0, end)) + suffix;
         }
     }
 

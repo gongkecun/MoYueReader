@@ -1116,6 +1116,7 @@ public final class MainFrame extends JFrame implements GlobalHotkeyManager.Handl
             private final Runnable action;
             private String glyph;
             private float hoverAlpha;
+            private float hoverTarget;
             private Timer fadeTimer;
 
             WindowButton(String glyph, String tooltip, Runnable action) {
@@ -1162,11 +1163,12 @@ public final class MainFrame extends JFrame implements GlobalHotkeyManager.Handl
             }
 
             private void animateTo(float target) {
+                this.hoverTarget = target;
                 if (fadeTimer == null) {
                     fadeTimer = new Timer(15, e -> {
-                        hoverAlpha += (target - hoverAlpha) * 0.28f;
-                        if (Math.abs(target - hoverAlpha) < 0.012f) {
-                            hoverAlpha = target;
+                        hoverAlpha += (hoverTarget - hoverAlpha) * 0.28f;
+                        if (Math.abs(hoverTarget - hoverAlpha) < 0.012f) {
+                            hoverAlpha = hoverTarget;
                             fadeTimer.stop();
                         }
                         repaint();

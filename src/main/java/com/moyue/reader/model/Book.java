@@ -6,6 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +15,8 @@ import java.util.Map;
  * reading progress are persisted.
  */
 public final class Book {
+    private static final int MAX_CACHED_IMAGES = 32;
+
     private String title = "";
     private String author = "";
     private BookFormat format = BookFormat.TXT;
@@ -23,7 +26,13 @@ public final class Book {
     /** Extracted cover image bytes, if the source format contains an explicit cover. */
     private byte[] coverBytes;
     private int endOffset;
-    private final transient Map<String, BufferedImage> imageCache = new HashMap<String, BufferedImage>();
+    /** Bounded access-order LRU cache of decoded images to cap heap usage on image-heavy EPUBs. */
+    private final transient Map<String, BufferedImage> imageCache = new LinkedHashMap<String, BufferedImage>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> eldest) {
+            return size() > MAX_CACHED_IMAGES;
+        }
+    };
 
     public String getTitle() {
         return title;

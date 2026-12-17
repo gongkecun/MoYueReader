@@ -14,7 +14,10 @@ import java.awt.font.TextLayout;
 import java.awt.image.BufferedImage;
 import java.text.AttributedString;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * Lays out a whole book into flow atoms and two views over them: fixed pages and a continuous
@@ -28,10 +31,19 @@ public final class LayoutEngine {
     }
 
     public static LayoutSet build(Book book, LayoutStyle style, double width, double height, int requestedAnchor) {
+        return build(book, style, width, height, requestedAnchor, null);
+    }
+
+    /**
+     * Builds a full-book layout, checking {@code cancelled} periodically so superseded background
+     * reflows can abort quickly without wasting CPU or memory. Returns {@code null} if cancelled.
+     */
+    public static LayoutSet build(Book book, LayoutStyle style, double width, double height,
+                                  int requestedAnchor, BooleanSupplier cancelled) {
         if (book == null) {
             throw new IllegalArgumentException("book == null");
         }
-        return buildRange(book, style, width, height, requestedAnchor, 0, book.getChapters().size() - 1, true);
+        return buildRange(book, style, width, height, requestedAnchor, 0, book.getChapters().size() - 1, true, cancelled);
     }
 
     /**
@@ -43,45 +55,62 @@ public final class LayoutEngine {
             throw new IllegalArgumentException("book == null");
         }
         if (book.getChapters().isEmpty()) {
-            return buildRange(book, style, width, height, 0, 0, -1, true);
+            return buildRange(book, style, width, height, 0, 0, -1, true, null);
         }
         int idx = Math.max(0, Math.min(book.getChapters().size() - 1, chapterIndex));
         int anchor = book.getChapters().get(idx).getTitleOffset();
-        return buildRange(book, style, width, height, anchor, idx, idx, false);
+        return buildRange(book, style, width, height, anchor, idx, idx, false, null);
     }
 
     private static LayoutSet buildRange(Book book, LayoutStyle style, double width, double height,
-                                        int requestedAnchor, int fromChapter, int toChapter, boolean includeEnd) {
+                                        int requestedAnchor, int fromChapter, int toChapter, boolean includeEnd,
+                                        BooleanSupplier cancelled) {
         double w = Math.max(96.0, width);
         double h = Math.max(96.0, height);
         int lastOffset = Math.max(0, book.getEndOffset() - 1);
         int anchor = Math.max(0, Math.min(lastOffset, requestedAnchor));
 
         FontRenderContext frc = new FontRenderContext(null, true, true);
-        List<LayoutAtom> atoms = new ArrayList<LayoutAtom>();
         double s = style.getFontSize();
         double maxImageHeight = h * 0.72;
+        FontPool fonts = new FontPool(style.getFontFamily(), style.bodyFont(), style.titleFont());
+
+        int from = Math.max(0, fromChapter);
+        int to = Math.min(book.getChapters().size() - 1, toChapter);
+        int estimatedBlocks = 16;
+        for (int ci = from; ci <= to; ci++) {
+            estimatedBlocks += book.getChapters().get(ci).getBlocks().size() + 1;
+        }
+        List<LayoutAtom> atoms = new ArrayList<LayoutAtom>(Math.min(262144, estimatedBlocks * 2));
 
         if (book.getChapters().isEmpty()) {
             addEmptyBookMark(atoms, book, style, w, s, frc);
         }
 
-        int from = Math.max(0, fromChapter);
-        int to = Math.min(book.getChapters().size() - 1, toChapter);
         for (int ci = from; ci <= to; ci++) {
+            if (isCancelled(cancelled)) {
+                return null;
+            }
             Chapter chapter = book.getChapters().get(ci);
             String title = chapter.getTitle() == null || chapter.getTitle().trim().isEmpty()
                     ? "正文" : chapter.getTitle().trim();
 
-            Font titleFont = style.titleFont();
+            Font titleFont = fonts.titleFont;
             AttributedString titleAttr = new AttributedString(title);
             titleAttr.addAttribute(TextAttribute.FONT, titleFont, 0, title.length());
-            wrapAndAddText(atoms, title, titleAttr, chapter.getTitleOffset(), titleFont, w,
+            if (!wrapAndAddText(atoms, titleAttr, chapter.getTitleOffset(), w,
                     0.0, 0.0, s * 1.46, LayoutAtom.ROLE_TITLE, ci,
                     ci == from ? s * 0.35 : s * 2.15, s * 1.25, false, true, true, s * 0.20,
-                    anchor, frc);
+                    anchor, frc, cancelled)) {
+                return null;
+            }
 
-            for (Block block : chapter.getBlocks()) {
+            List<Block> blocks = chapter.getBlocks();
+            for (int bi = 0; bi < blocks.size(); bi++) {
+                if ((bi & 31) == 0 && isCancelled(cancelled)) {
+                    return null;
+                }
+                Block block = blocks.get(bi);
                 if (block == null || block.isBlankText()) {
                     continue;
                 }
@@ -89,44 +118,43 @@ public final class LayoutEngine {
                     case HEADING: {
                         int level = Math.max(1, Math.min(6, block.getLevel()));
                         double factor = level == 1 ? 1.34 : level == 2 ? 1.20 : level == 3 ? 1.08 : 1.0;
-                        Font font = style.bodyFont().deriveFont(Font.BOLD, (float) (s * factor));
                         List<Inline> runs = block.getInlines();
-                        if (runs.isEmpty()) {
-                            break;
-                        }
-                        AttributedString attr = buildAttributed(runs, style.getFontFamily(), s * factor, true, false);
-                        String text = joinRuns(runs);
-                        if (text.trim().isEmpty()) {
+                        AttributedString attr = buildAttributed(runs, fonts, s * factor, true, false);
+                        if (attr == null) {
                             break;
                         }
                         double top = (level == 1 ? 1.15 : level == 2 ? 1.0 : 0.85) * s;
-                        wrapAndAddText(atoms, text, attr, runs.get(0).getStartOffset(), font, w,
+                        if (!wrapAndAddText(atoms, attr, runs.get(0).getStartOffset(), w,
                                 0.0, 0.0, s * 1.48, LayoutAtom.ROLE_HEADING, ci,
-                                top, s * 0.55, false, false, true, 0.0, anchor, frc);
+                                top, s * 0.55, false, false, true, 0.0, anchor, frc, cancelled)) {
+                            return null;
+                        }
                         break;
                     }
                     case QUOTE: {
                         List<Inline> runs = block.getInlines();
-                        AttributedString attr = buildAttributed(runs, style.getFontFamily(), s * 0.96, false, false);
-                        String text = joinRuns(runs);
-                        if (text.trim().isEmpty()) {
+                        AttributedString attr = buildAttributed(runs, fonts, s * 0.96, false, false);
+                        if (attr == null) {
                             break;
                         }
-                        wrapAndAddText(atoms, text, attr, runs.get(0).getStartOffset(), style.bodyFont(), w,
+                        if (!wrapAndAddText(atoms, attr, runs.get(0).getStartOffset(), w,
                                 1.25 * s, 0.0, s * 1.72, LayoutAtom.ROLE_QUOTE, ci,
-                                0.0, s * 0.85, false, false, false, 0.0, anchor, frc);
+                                0.0, s * 0.85, false, false, false, 0.0, anchor, frc, cancelled)) {
+                            return null;
+                        }
                         break;
                     }
                     case LIST_ITEM: {
                         List<Inline> runs = block.getInlines();
-                        AttributedString attr = buildAttributed(runs, style.getFontFamily(), s, false, false);
-                        String text = joinRuns(runs);
-                        if (text.trim().isEmpty()) {
+                        AttributedString attr = buildAttributed(runs, fonts, s, false, false);
+                        if (attr == null) {
                             break;
                         }
-                        wrapAndAddText(atoms, text, attr, runs.get(0).getStartOffset(), style.bodyFont(), w,
+                        if (!wrapAndAddText(atoms, attr, runs.get(0).getStartOffset(), w,
                                 1.55 * s, 0.0, s * 1.72, LayoutAtom.ROLE_LIST, ci,
-                                0.0, s * 0.38, true, false, false, 0.0, anchor, frc);
+                                0.0, s * 0.38, true, false, false, 0.0, anchor, frc, cancelled)) {
+                            return null;
+                        }
                         break;
                     }
                     case IMAGE:
@@ -138,39 +166,79 @@ public final class LayoutEngine {
                     case PARAGRAPH:
                     default: {
                         List<Inline> runs = block.getInlines();
-                        AttributedString attr = buildAttributed(runs, style.getFontFamily(), s, false, false);
-                        String text = joinRuns(runs);
-                        if (text.trim().isEmpty()) {
+                        AttributedString attr = buildAttributed(runs, fonts, s, false, false);
+                        if (attr == null) {
                             break;
                         }
-                        wrapAndAddText(atoms, text, attr, runs.get(0).getStartOffset(), style.bodyFont(), w,
+                        if (!wrapAndAddText(atoms, attr, runs.get(0).getStartOffset(), w,
                                 0.0, 2.0 * s, s * style.getLineHeight(), LayoutAtom.ROLE_BODY, ci,
-                                0.0, s * 0.62, false, false, false, 0.0, anchor, frc);
+                                0.0, s * 0.62, false, false, false, 0.0, anchor, frc, cancelled)) {
+                            return null;
+                        }
                         break;
                     }
                 }
             }
         }
 
+        if (isCancelled(cancelled)) {
+            return null;
+        }
         if (includeEnd) {
-            addEndAtom(atoms, book, style, w, s, frc);
+            addEndAtom(atoms, book, fonts, w, s, frc);
         }
         PagedLayout paged = packPages(atoms, w, h, anchor);
         ContinuousLayout continuous = buildContinuous(atoms, w, h, s);
         return new LayoutSet(atoms, paged, continuous, w, h, anchor);
     }
 
-    private static AttributedString buildAttributed(List<Inline> runs, String family, double size,
+    private static boolean isCancelled(BooleanSupplier cancelled) {
+        return cancelled != null && cancelled.getAsBoolean();
+    }
+
+    private static AttributedString buildAttributed(List<Inline> runs, FontPool fonts, double size,
                                                     boolean forceBold, boolean forceItalic) {
-        StringBuilder full = new StringBuilder();
-        for (Inline inline : runs) {
-            full.append(inline.getText() == null ? "" : inline.getText());
+        if (runs == null || runs.isEmpty()) {
+            return null;
         }
-        AttributedString attr = new AttributedString(full.toString());
+        int roundedSize = Math.max(6, (int) Math.round(size));
+        if (runs.size() == 1) {
+            Inline inline = runs.get(0);
+            String text = inline.getText();
+            if (text == null || text.trim().isEmpty()) {
+                return null;
+            }
+            int fontStyle = 0;
+            if (forceBold || inline.isBold()) {
+                fontStyle |= Font.BOLD;
+            }
+            if (forceItalic || inline.isItalic()) {
+                fontStyle |= Font.ITALIC;
+            }
+            AttributedString attr = new AttributedString(text);
+            attr.addAttribute(TextAttribute.FONT, fonts.get(fontStyle, roundedSize), 0, text.length());
+            if (inline.isUnderline()) {
+                attr.addAttribute(TextAttribute.UNDERLINE, TextAttribute.UNDERLINE_ON, 0, text.length());
+            }
+            return attr;
+        }
+        StringBuilder full = new StringBuilder();
+        for (int i = 0; i < runs.size(); i++) {
+            String t = runs.get(i).getText();
+            if (t != null) {
+                full.append(t);
+            }
+        }
+        String joined = full.toString();
+        if (joined.trim().isEmpty()) {
+            return null;
+        }
+        AttributedString attr = new AttributedString(joined);
         int pos = 0;
-        for (Inline inline : runs) {
-            String text = inline.getText() == null ? "" : inline.getText();
-            int len = text.length();
+        for (int i = 0; i < runs.size(); i++) {
+            Inline inline = runs.get(i);
+            String text = inline.getText();
+            int len = text == null ? 0 : text.length();
             if (len > 0) {
                 int fontStyle = 0;
                 if (forceBold || inline.isBold()) {
@@ -179,8 +247,7 @@ public final class LayoutEngine {
                 if (forceItalic || inline.isItalic()) {
                     fontStyle |= Font.ITALIC;
                 }
-                Font font = new Font(family, fontStyle, Math.max(6, (int) Math.round(size)));
-                attr.addAttribute(TextAttribute.FONT, font, pos, pos + len);
+                attr.addAttribute(TextAttribute.FONT, fonts.get(fontStyle, roundedSize), pos, pos + len);
                 if (inline.isUnderline()) {
                     attr.addAttribute(TextAttribute.UNDERLINE, TextAttribute.UNDERLINE_ON, pos, pos + len);
                 }
@@ -190,40 +257,35 @@ public final class LayoutEngine {
         return attr;
     }
 
-    private static String joinRuns(List<Inline> runs) {
-        StringBuilder sb = new StringBuilder();
-        for (Inline inline : runs) {
-            if (inline.getText() != null) {
-                sb.append(inline.getText());
-            }
-        }
-        return sb.toString();
-    }
-
     /**
      * Wraps a paragraph-like element with LineBreakMeasurer. If the forced anchor falls inside one of
      * the measured lines, that line is split at the anchor and the anchor starts a fresh line.
+     * Returns {@code false} if aborted early via {@code cancelled}.
      */
-    private static void wrapAndAddText(List<LayoutAtom> out, String fullText, AttributedString attr,
-                                       int globalStart, Font baseFont, double width,
-                                       double leftExtra, double firstIndent, double lineHeight,
-                                       int role, int chapterIndex, double marginTop, double marginBottom,
-                                       boolean bullet, boolean centered, boolean keepWithNext,
-                                       double pageTopInset, int anchor, FontRenderContext frc) {
+    private static boolean wrapAndAddText(List<LayoutAtom> out, AttributedString attr,
+                                          int globalStart, double width,
+                                          double leftExtra, double firstIndent, double lineHeight,
+                                          int role, int chapterIndex, double marginTop, double marginBottom,
+                                          boolean bullet, boolean centered, boolean keepWithNext,
+                                          double pageTopInset, int anchor, FontRenderContext frc,
+                                          BooleanSupplier cancelled) {
         int len = attr.getIterator().getEndIndex();
         if (len == 0) {
-            return;
+            return true;
         }
         int localAnchor = -1;
         if (anchor > globalStart && anchor < globalStart + len) {
             localAnchor = anchor - globalStart;
         }
         LineBreakMeasurer measurer = new LineBreakMeasurer(attr.getIterator(), frc);
-        List<LayoutAtom> local = new ArrayList<LayoutAtom>();
+        int startIndex = out.size();
         int pos = 0;
         boolean first = true;
         int guard = 0;
         while (pos < len && guard++ < 500000) {
+            if ((guard & 63) == 0 && isCancelled(cancelled)) {
+                return false;
+            }
             double indent = first ? firstIndent : 0.0;
             double available = centered ? width : width - leftExtra - indent;
             float maxAdvance = (float) Math.max(12.0, available);
@@ -233,33 +295,33 @@ public final class LayoutEngine {
                 int end = Math.min(len, pos + 1);
                 TextLayout fallback = subLayout(attr, pos, end, frc);
                 measurer.setPosition(end);
-                local.add(makeTextAtom(fallback, globalStart + pos, globalStart + end, role, chapterIndex,
+                out.add(makeTextAtom(fallback, globalStart + pos, globalStart + end, role, chapterIndex,
                         width, leftExtra, indent, lineHeight, first ? marginTop : 0.0,
-                        first ? pageTopInset : 0.0, false, centered, keepWithNext, bullet && first));
+                        first ? pageTopInset : 0.0, centered, keepWithNext, bullet && first));
                 pos = end;
                 first = false;
                 continue;
             }
             if (localAnchor > pos && localAnchor < lineEnd) {
                 TextLayout prefix = subLayout(attr, pos, localAnchor, frc);
-                local.add(makeTextAtom(prefix, globalStart + pos, globalStart + localAnchor, role, chapterIndex,
+                out.add(makeTextAtom(prefix, globalStart + pos, globalStart + localAnchor, role, chapterIndex,
                         width, leftExtra, indent, lineHeight, first ? marginTop : 0.0,
-                        first ? pageTopInset : 0.0, false, centered, keepWithNext, bullet && first));
+                        first ? pageTopInset : 0.0, centered, keepWithNext, bullet && first));
                 measurer.setPosition(localAnchor);
                 pos = localAnchor;
                 first = false;
                 continue;
             }
-            local.add(makeTextAtom(natural, globalStart + pos, globalStart + lineEnd, role, chapterIndex,
+            out.add(makeTextAtom(natural, globalStart + pos, globalStart + lineEnd, role, chapterIndex,
                     width, leftExtra, indent, lineHeight, first ? marginTop : 0.0,
-                    first ? pageTopInset : 0.0, false, centered, keepWithNext, bullet && first));
+                    first ? pageTopInset : 0.0, centered, keepWithNext, bullet && first));
             pos = lineEnd;
             first = false;
         }
-        if (!local.isEmpty()) {
-            local.get(local.size() - 1).marginBottom = marginBottom;
+        if (out.size() > startIndex) {
+            out.get(out.size() - 1).marginBottom = marginBottom;
         }
-        out.addAll(local);
+        return true;
     }
 
     private static TextLayout subLayout(AttributedString source, int start, int end, FontRenderContext frc) {
@@ -270,7 +332,7 @@ public final class LayoutEngine {
     private static LayoutAtom makeTextAtom(TextLayout layout, int offsetStart, int offsetEnd, int role,
                                            int chapterIndex, double width, double leftExtra, double firstIndent,
                                            double lineHeight, double marginTop, double pageTopInset,
-                                           boolean keepWithNext, boolean centered, boolean keepNext, boolean bullet) {
+                                           boolean centered, boolean keepNext, boolean bullet) {
         LayoutAtom atom = new LayoutAtom();
         atom.kind = LayoutAtom.Kind.TEXT;
         atom.role = role;
@@ -354,11 +416,11 @@ public final class LayoutEngine {
         out.add(atom);
     }
 
-    private static void addEndAtom(List<LayoutAtom> out, Book book, LayoutStyle style, double width, double s,
+    private static void addEndAtom(List<LayoutAtom> out, Book book, FontPool fonts, double width, double s,
                                    FontRenderContext frc) {
         String text = "·  全书完  ·";
         double size = Math.max(10.0, s * 0.82);
-        Font font = new Font(style.getFontFamily(), Font.PLAIN, (int) Math.round(size));
+        Font font = fonts.get(Font.PLAIN, (int) Math.round(size));
         AttributedString attr = new AttributedString(text);
         attr.addAttribute(TextAttribute.FONT, font, 0, text.length());
         TextLayout layout = new TextLayout(attr.getIterator(), frc);
@@ -452,5 +514,43 @@ public final class LayoutEngine {
         }
         double total = Math.max(height, y + s * 1.2);
         return new ContinuousLayout(atoms, total, height);
+    }
+
+    /** Reuses Font instances across paragraphs within one layout pass to cut allocation churn. */
+    private static final class FontPool {
+        final String family;
+        final Font titleFont;
+        private final int baseSize;
+        private final Font[] baseStyles = new Font[4];
+        private Map<Integer, Font> extras;
+
+        FontPool(String family, Font bodyPlain, Font titleFont) {
+            this.family = family;
+            this.titleFont = titleFont;
+            this.baseSize = bodyPlain.getSize();
+            this.baseStyles[0] = bodyPlain;
+        }
+
+        Font get(int styleBits, int size) {
+            int style = styleBits & 3;
+            if (size == baseSize) {
+                Font f = baseStyles[style];
+                if (f == null) {
+                    f = baseStyles[0].deriveFont(style);
+                    baseStyles[style] = f;
+                }
+                return f;
+            }
+            if (extras == null) {
+                extras = new HashMap<Integer, Font>(8);
+            }
+            int key = (size << 2) | style;
+            Font f = extras.get(key);
+            if (f == null) {
+                f = new Font(family, style, size);
+                extras.put(key, f);
+            }
+            return f;
+        }
     }
 }

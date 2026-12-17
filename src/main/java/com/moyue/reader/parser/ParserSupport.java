@@ -5,21 +5,69 @@ import com.moyue.reader.model.BlockType;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 final class ParserSupport {
+    private static final Pattern TITLE_PUNCT = Pattern.compile(
+            "[\\s:：·•\\-—_、，,。.！!？?\"'“”‘’（）()《》<>\\[\\]【】]");
+
     private ParserSupport() {
     }
 
+    /** Collapses ASCII/CJK whitespace into single spaces and trims in a single pass without regex compilation. */
     static String stripSpace(String value) {
-        if (value == null) {
+        if (value == null || value.isEmpty()) {
             return "";
         }
-        return value.replace('\u00A0', ' ').replace('\u3000', ' ').replaceAll("\\s+", " ").trim();
+        int len = value.length();
+        StringBuilder sb = null;
+        int start = 0;
+        while (start < len && isWhitespace(value.charAt(start))) {
+            start++;
+        }
+        if (start >= len) {
+            return "";
+        }
+        int end = len - 1;
+        while (end > start && isWhitespace(value.charAt(end))) {
+            end--;
+        }
+        boolean prevSpace = false;
+        for (int i = start; i <= end; i++) {
+            char c = value.charAt(i);
+            if (isWhitespace(c)) {
+                if (sb == null) {
+                    if (c == ' ' && !prevSpace) {
+                        prevSpace = true;
+                        continue;
+                    }
+                    sb = new StringBuilder(end - start + 1);
+                    sb.append(value, start, i);
+                }
+                if (!prevSpace) {
+                    sb.append(' ');
+                    prevSpace = true;
+                }
+            } else {
+                if (sb != null) {
+                    sb.append(c);
+                }
+                prevSpace = false;
+            }
+        }
+        if (sb != null) {
+            return sb.toString();
+        }
+        return (start == 0 && end == len - 1) ? value : value.substring(start, end + 1);
+    }
+
+    private static boolean isWhitespace(char c) {
+        return c <= ' ' || c == '\u00A0' || c == '\u3000' || Character.isWhitespace(c);
     }
 
     static String normalizeTitle(String value) {
         String s = stripSpace(value).toLowerCase(Locale.ROOT);
-        return s.replaceAll("[\\s:：·•\\-—_、，,。.！!？?\"'“”‘’（）()《》<>\\[\\]【】]", "");
+        return TITLE_PUNCT.matcher(s).replaceAll("");
     }
 
     /** Removes a leading heading that merely repeats the chapter title supplied by the TOC. */

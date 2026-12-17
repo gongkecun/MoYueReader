@@ -20,7 +20,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
@@ -52,8 +54,21 @@ public final class AppContext {
     private volatile AppSettings settings;
     private volatile com.moyue.reader.core.GlobalHotkeyManager hotkeyManager;
     private final Object bookLock = new Object();
+    private final Map<Path, CachedDigest> md5Cache = new HashMap<Path, CachedDigest>();
     private String cachedBookMd5;
     private Book cachedBook;
+
+    private static final class CachedDigest {
+        final long size;
+        final long lastModified;
+        final String md5;
+
+        CachedDigest(long size, long lastModified, String md5) {
+            this.size = size;
+            this.lastModified = lastModified;
+            this.md5 = md5;
+        }
+    }
 
     public AppContext(AppPaths paths) throws IOException {
         this.paths = paths;
@@ -180,11 +195,14 @@ public final class AppContext {
         Path stored = paths.getLibraryDir().resolve(record.getStoredFile()).normalize();
         String md5 = null;
         try {
-            md5 = ChapterIndexCache.md5(stored);
+            md5 = fileMd5(stored);
         } catch (IOException e) {
             AppLog.warn("Could not hash book before deletion: " + e.getMessage());
         }
         Files.deleteIfExists(stored);
+        synchronized (bookLock) {
+            md5Cache.remove(stored);
+        }
         if (md5 != null) {
             try {
                 Files.deleteIfExists(ChapterIndexCache.fileFor(paths.getCacheDir(), md5));
@@ -220,7 +238,25 @@ public final class AppContext {
     }
 
     public String bookMd5(BookRecord record) throws IOException {
-        return ChapterIndexCache.md5(bookPath(record));
+        return fileMd5(bookPath(record));
+    }
+
+    /** Returns the MD5 digest for {@code file}, reusing a cached digest while size and mtime match. */
+    private String fileMd5(Path file) throws IOException {
+        Path key = file.toAbsolutePath().normalize();
+        long size = Files.size(key);
+        long mtime = Files.getLastModifiedTime(key).toMillis();
+        synchronized (bookLock) {
+            CachedDigest cached = md5Cache.get(key);
+            if (cached != null && cached.size == size && cached.lastModified == mtime) {
+                return cached.md5;
+            }
+        }
+        String md5 = ChapterIndexCache.md5(key);
+        synchronized (bookLock) {
+            md5Cache.put(key, new CachedDigest(size, mtime, md5));
+        }
+        return md5;
     }
 
     /**
@@ -229,7 +265,7 @@ public final class AppContext {
      */
     public ChapterIndexCache.Index chapterIndex(BookRecord record) throws IOException {
         Path file = bookPath(record);
-        String md5 = ChapterIndexCache.md5(file);
+        String md5 = fileMd5(file);
         Path cacheFile = ChapterIndexCache.fileFor(paths.getCacheDir(), md5);
         ChapterIndexCache.Index cached = ChapterIndexCache.load(cacheFile, md5);
         if (cached != null) {
@@ -251,7 +287,7 @@ public final class AppContext {
 
     private Book loadBook(BookRecord record, String knownMd5) throws IOException {
         Path file = bookPath(record);
-        String md5 = knownMd5 != null ? knownMd5 : ChapterIndexCache.md5(file);
+        String md5 = knownMd5 != null ? knownMd5 : fileMd5(file);
         synchronized (bookLock) {
             if (cachedBook != null && md5.equals(cachedBookMd5)) {
                 return cachedBook;

@@ -343,13 +343,20 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
                 drawNoResults(g, w, h);
                 return;
             }
-            drawShelves(g);
-            for (int i = 0; i < visible.size(); i++) {
+            Rectangle clip = g.getClipBounds();
+            int clipTop = clip == null ? 0 : clip.y - Ui.s(24);
+            int clipBottom = clip == null ? h : clip.y + clip.height + Ui.s(24);
+            drawShelves(g, clipTop, clipBottom);
+            int firstRow = Math.max(0, (clipTop - firstRowTop) / Math.max(1, rowStride));
+            int lastRow = Math.max(firstRow, (clipBottom - firstRowTop) / Math.max(1, rowStride));
+            int startIdx = Math.max(0, firstRow * columns);
+            int endIdx = Math.min(visible.size(), (lastRow + 1) * columns);
+            for (int i = startIdx; i < endIdx; i++) {
                 if (i != hoverIndex) {
                     drawBook(g, i, hoverAnim[i]);
                 }
             }
-            if (hoverIndex >= 0 && hoverIndex < visible.size()) {
+            if (hoverIndex >= startIdx && hoverIndex < endIdx && hoverIndex < visible.size()) {
                 drawBook(g, hoverIndex, hoverAnim[hoverIndex]);
             }
         } finally {
@@ -370,13 +377,19 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
         drawCentered(g, "换一个关键词试试，或清空搜索框查看全部藏书", w / 2, cy + Ui.s(70));
     }
 
-    private void drawShelves(Graphics2D g) {
+    private void drawShelves(Graphics2D g, int clipTop, int clipBottom) {
         int rows = (int) Math.ceil(visible.size() / (double) columns);
         int x1 = Math.max(Ui.s(14), contentX - Ui.s(16));
         int x2 = Math.min(getWidth() - Ui.s(14), contentX + contentW + Ui.s(16));
         for (int row = 0; row < rows; row++) {
             int cellTop = firstRowTop + row * rowStride;
             int plankY = cellTop + coverH + Ui.s(7);
+            if (plankY + Ui.s(16) < clipTop) {
+                continue;
+            }
+            if (plankY > clipBottom) {
+                break;
+            }
             // Soft shadow under the plank
             g.setColor(new Color(95, 78, 52, 18));
             g.fillRoundRect(x1 + Ui.s(3), plankY + Ui.s(4), x2 - x1 - Ui.s(6), Ui.s(7), Ui.s(8), Ui.s(8));
@@ -411,9 +424,9 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
         {
             java.awt.Shape oldClip = g.getClip();
             g.clip(new RoundRectangle2D.Double(x, y, coverW, coverH, arc, arc));
-            BufferedImage image = coverImage(book);
+            BufferedImage image = coverImage(book, coverW, coverH);
             if (image != null) {
-                drawCoverImage(g, image, x, y, coverW, coverH);
+                g.drawImage(image, x, y, null);
             } else {
                 drawGeneratedCover(g, book, x, y, coverW, coverH);
             }
@@ -469,7 +482,7 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
         return percent > 0 ? fmt + "  ·  已读 " + percent + "%" : fmt + "  ·  未读";
     }
 
-    private void drawCoverImage(Graphics2D g, BufferedImage image, int x, int y, int w, int h) {
+    private static BufferedImage scaleCoverImage(BufferedImage image, int w, int h) {
         double targetAspect = w / (double) h;
         double imageAspect = image.getWidth() / (double) image.getHeight();
         int sx = 0;
@@ -483,8 +496,16 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
             sh = (int) Math.round(image.getWidth() / targetAspect);
             sy = (image.getHeight() - sh) / 2;
         }
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        g.drawImage(image, x, y, x + w, y + h, sx, sy, sx + sw, sy + sh, null);
+        BufferedImage scaled = new BufferedImage(Math.max(1, w), Math.max(1, h), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = scaled.createGraphics();
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2.drawImage(image, 0, 0, w, h, sx, sy, sx + sw, sy + sh, null);
+        } finally {
+            g2.dispose();
+        }
+        return scaled;
     }
 
     private void drawGeneratedCover(Graphics2D g, BookRecord book, int x, int y, int w, int h) {
@@ -536,7 +557,7 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
         drawCentered(g, "M O Y U E   R E A D E R", x + w / 2, y + h - Ui.s(30));
     }
 
-    private BufferedImage coverImage(BookRecord book) {
+    private BufferedImage coverImage(BookRecord book, int w, int h) {
         if (book.getCoverImage() == null || book.getCoverImage().trim().isEmpty()) {
             return null;
         }
@@ -554,7 +575,15 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
             }
             coverCache.put(key, cached);
         }
-        return cached.image;
+        if (cached.image == null || w <= 0 || h <= 0) {
+            return null;
+        }
+        if (cached.scaled == null || cached.scaledW != w || cached.scaledH != h) {
+            cached.scaled = scaleCoverImage(cached.image, w, h);
+            cached.scaledW = w;
+            cached.scaledH = h;
+        }
+        return cached.scaled;
     }
 
     private static void drawCentered(Graphics2D g, String text, int centerX, int baselineY) {
@@ -623,5 +652,8 @@ public final class BookshelfCanvas extends JComponent implements Scrollable {
 
     private static final class CoverImage {
         BufferedImage image;
+        BufferedImage scaled;
+        int scaledW;
+        int scaledH;
     }
 }

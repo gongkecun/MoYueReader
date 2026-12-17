@@ -39,6 +39,7 @@ import java.util.Set;
  */
 public final class ReaderPanel extends JPanel {
     private static final int DRAWER_WIDTH_LOGICAL = 398;
+    private static final int TOC_DRAWER_WIDTH_LOGICAL = 328;
 
     private final MainFrame frame;
     private final AppContext ctx;
@@ -48,10 +49,15 @@ public final class ReaderPanel extends JPanel {
     private ReadingCanvas canvas;
     private DrawerPanel drawer;
     private SettingsPanel drawerSettings;
+    private TocDrawerPanel tocDrawer;
+    private TocPanel tocPanel;
     private Timer drawerTimer;
     private int drawerCurrentWidth;
     private int drawerTargetWidth;
     private boolean drawerOpen;
+    private int tocCurrentWidth;
+    private int tocTargetWidth;
+    private boolean tocOpen;
     private boolean loaded;
     private boolean closed;
     private boolean listenerAdded;
@@ -126,8 +132,18 @@ public final class ReaderPanel extends JPanel {
             }
 
             @Override
+            public void toggleTocDrawer() {
+                toggleToc();
+            }
+
+            @Override
             public void toggleSettingsDrawer() {
                 toggleDrawer();
+            }
+
+            @Override
+            public void dismissDrawers() {
+                closeAllDrawers();
             }
         }, anchor, seconds);
 
@@ -141,22 +157,54 @@ public final class ReaderPanel extends JPanel {
         drawerTargetWidth = 0;
         drawerOpen = false;
 
-        // The drawer is a child of the canvas and floats above it instead of squeezing it, so
-        // opening the settings drawer never changes the reading surface size and therefore never
-        // triggers a reflow. It has to be a child of the canvas rather than a sibling: the canvas
-        // is opaque, which makes Swing treat it as a painting origin that repaints itself directly
-        // and would paint straight over a sibling drawer.
+        tocDrawer = new TocDrawerPanel();
+        tocDrawer.setLayout(new BorderLayout());
+        tocDrawer.setBackground(Ui.BG);
+        tocPanel = new TocPanel(record, book, new TocPanel.Listener() {
+            @Override
+            public void onChapterChosen(int chapterIndex) {
+                closeToc();
+                if (canvas != null) {
+                    canvas.jumpToChapter(chapterIndex);
+                }
+            }
+
+            @Override
+            public void onCloseRequested() {
+                closeToc();
+            }
+        });
+        tocDrawer.add(tocPanel, BorderLayout.CENTER);
+        tocCurrentWidth = 0;
+        tocTargetWidth = 0;
+        tocOpen = false;
+
+        // Both drawers are children of the canvas and float above it instead of squeezing it, so
+        // opening settings or the table of contents never changes the reading surface size and
+        // therefore never triggers a reflow. They must be children of the canvas rather than
+        // siblings: the canvas is opaque, which makes Swing treat it as a painting origin that
+        // repaints itself directly and would paint straight over sibling overlays.
         canvas.setLayout(null);
+        canvas.add(tocDrawer);
         canvas.add(drawer);
         canvas.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
-                layoutDrawer();
+                if (drawerOpen) {
+                    drawerTargetWidth = drawerWidth();
+                    drawerCurrentWidth = drawerTargetWidth;
+                }
+                if (tocOpen) {
+                    tocTargetWidth = tocDrawerWidth();
+                    tocCurrentWidth = tocTargetWidth;
+                }
+                layoutDrawers();
             }
         });
         add(canvas, BorderLayout.CENTER);
         loaded = true;
         installDrawerTimer();
+        layoutDrawers();
         revalidate();
         repaint();
         AppLog.info("Opened book title=" + record.getTitle() + " chapters=" + book.getChapters().size()
@@ -226,6 +274,10 @@ public final class ReaderPanel extends JPanel {
         if (!loaded || canvas == null || drawerOpen) {
             return;
         }
+        if (tocOpen) {
+            tocOpen = false;
+            tocTargetWidth = 0;
+        }
         drawerOpen = true;
         canvas.setControlsLocked(true);
         drawerTargetWidth = drawerWidth();
@@ -241,6 +293,60 @@ public final class ReaderPanel extends JPanel {
         drawerTimer.start();
     }
 
+    public void toggleToc() {
+        if (!loaded || canvas == null) {
+            return;
+        }
+        if (tocOpen) {
+            closeToc();
+        } else {
+            openToc();
+        }
+    }
+
+    public void openToc() {
+        if (!loaded || canvas == null || tocOpen) {
+            return;
+        }
+        if (drawerOpen) {
+            drawerOpen = false;
+            drawerTargetWidth = 0;
+        }
+        if (tocPanel != null) {
+            tocPanel.syncCurrentChapter(canvas.currentChapterIndex());
+        }
+        tocOpen = true;
+        canvas.setControlsLocked(true);
+        tocTargetWidth = tocDrawerWidth();
+        drawerTimer.start();
+    }
+
+    public void closeToc() {
+        if (!loaded || canvas == null || !tocOpen) {
+            return;
+        }
+        tocOpen = false;
+        tocTargetWidth = 0;
+        drawerTimer.start();
+    }
+
+    public void closeAllDrawers() {
+        boolean any = false;
+        if (drawerOpen) {
+            drawerOpen = false;
+            drawerTargetWidth = 0;
+            any = true;
+        }
+        if (tocOpen) {
+            tocOpen = false;
+            tocTargetWidth = 0;
+            any = true;
+        }
+        if (any && drawerTimer != null) {
+            drawerTimer.start();
+        }
+    }
+
     /** The drawer never takes more than the window can spare, so tiny windows stay usable. */
     private int drawerWidth() {
         int full = Ui.s(DRAWER_WIDTH_LOGICAL);
@@ -251,42 +357,75 @@ public final class ReaderPanel extends JPanel {
         return Math.min(full, Math.max(available - Ui.s(120), Math.min(available, Ui.s(240))));
     }
 
+    private int tocDrawerWidth() {
+        int full = Ui.s(TOC_DRAWER_WIDTH_LOGICAL);
+        int available = canvas == null ? getWidth() : canvas.getWidth();
+        if (available <= 0) {
+            return full;
+        }
+        return Math.min(full, Math.max(available - Ui.s(72), Math.min(available, Ui.s(220))));
+    }
+
     private void tickDrawer() {
-        double diff = drawerTargetWidth - drawerCurrentWidth;
-        if (Math.abs(diff) < 1.0) {
-            drawerCurrentWidth = drawerTargetWidth;
+        boolean settingsDone = stepWidth(drawerTargetWidth, true);
+        boolean tocDone = stepWidth(tocTargetWidth, false);
+        layoutDrawers();
+        if (settingsDone && tocDone) {
             drawerTimer.stop();
-            layoutDrawer();
             if (canvas != null) {
-                if (drawerOpen) {
+                if (drawerOpen || tocOpen) {
                     canvas.setControlsLocked(true);
                 } else {
                     canvas.setControlsLocked(false);
                     canvas.requestCanvasFocus();
                 }
             }
-            return;
+        }
+    }
+
+    private boolean stepWidth(int target, boolean settingsDrawer) {
+        int current = settingsDrawer ? drawerCurrentWidth : tocCurrentWidth;
+        double diff = target - current;
+        if (Math.abs(diff) < 1.0) {
+            if (settingsDrawer) {
+                drawerCurrentWidth = target;
+            } else {
+                tocCurrentWidth = target;
+            }
+            return true;
         }
         int step = (int) Math.round(diff * 0.24);
         if (step == 0) {
             // Rounding alone can stall two pixels away from the target; always make progress.
             step = diff > 0 ? 1 : -1;
         }
-        drawerCurrentWidth += step;
-        layoutDrawer();
+        if (settingsDrawer) {
+            drawerCurrentWidth += step;
+        } else {
+            tocCurrentWidth += step;
+        }
+        return false;
     }
 
-    /** Positions the drawer over the right edge of the canvas. */
-    private void layoutDrawer() {
-        if (canvas == null || drawer == null) {
+    /** Positions both overlay drawers over the left/right edges of the canvas. */
+    private void layoutDrawers() {
+        if (canvas == null) {
             return;
         }
         int w = canvas.getWidth();
         int h = canvas.getHeight();
-        int dw = Math.max(0, Math.min(drawerCurrentWidth, w));
-        drawer.setBounds(w - dw, 0, dw, h);
-        drawer.setVisible(dw > 0);
-        drawer.revalidate();
+        if (drawer != null) {
+            int dw = Math.max(0, Math.min(drawerCurrentWidth, w));
+            drawer.setBounds(w - dw, 0, dw, h);
+            drawer.setVisible(dw > 0);
+            drawer.revalidate();
+        }
+        if (tocDrawer != null) {
+            int tw = Math.max(0, Math.min(tocCurrentWidth, w));
+            tocDrawer.setBounds(0, 0, tw, h);
+            tocDrawer.setVisible(tw > 0);
+            tocDrawer.revalidate();
+        }
         canvas.repaint();
     }
 
@@ -330,9 +469,17 @@ public final class ReaderPanel extends JPanel {
             return false;
         }
         int code = e.getKeyCode();
-        if (drawerOpen) {
+        int mods = e.getModifiersEx() & (KeyEvent.CTRL_DOWN_MASK | KeyEvent.ALT_DOWN_MASK | KeyEvent.META_DOWN_MASK);
+        if (drawerOpen || tocOpen) {
             if (code == KeyEvent.VK_ESCAPE) {
-                closeDrawer();
+                closeAllDrawers();
+                e.consume();
+                return true;
+            }
+            Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+            if (tocOpen && code == KeyEvent.VK_T && mods == 0
+                    && !(focus instanceof JTextComponent) && !(focus instanceof JComboBox) && !(focus instanceof JSpinner)) {
+                closeToc();
                 e.consume();
                 return true;
             }
@@ -341,6 +488,11 @@ public final class ReaderPanel extends JPanel {
         Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         if (focus instanceof JTextComponent || focus instanceof JComboBox || focus instanceof JSpinner) {
             return false;
+        }
+        if (code == KeyEvent.VK_T && mods == 0) {
+            e.consume();
+            toggleToc();
+            return true;
         }
         if (code == KeyEvent.VK_ESCAPE) {
             e.consume();
@@ -386,8 +538,8 @@ public final class ReaderPanel extends JPanel {
         if (closed) {
             return;
         }
-        if (!active && drawerOpen) {
-            closeDrawer();
+        if (!active && (drawerOpen || tocOpen)) {
+            closeAllDrawers();
         }
         if (canvas != null) {
             canvas.onWindowActivated(active);
@@ -402,6 +554,9 @@ public final class ReaderPanel extends JPanel {
         closed = true;
         if (drawerTimer != null) {
             drawerTimer.stop();
+        }
+        if (tocPanel != null) {
+            tocPanel.dispose();
         }
         if (canvas != null) {
             canvas.flushProgress();
@@ -421,29 +576,72 @@ public final class ReaderPanel extends JPanel {
         return drawerOpen;
     }
 
+    public boolean isTocOpen() {
+        return tocOpen;
+    }
+
     public ReadingCanvas getCanvas() {
         return canvas;
+    }
+
+    /** Left-hand table-of-contents panel that floats above the reading canvas. */
+    private final class TocDrawerPanel extends JPanel {
+        TocDrawerPanel() {
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(0, 0, 0, Ui.s(16)));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g0) {
+            Graphics2D g = (Graphics2D) g0.create();
+            try {
+                int w = getWidth();
+                int h = getHeight();
+                int shadowW = Ui.s(16);
+                int bodyW = Math.max(0, w - shadowW);
+                if (bodyW > 0) {
+                    g.setColor(Ui.BG);
+                    g.fillRect(0, 0, bodyW, h);
+                    g.setColor(Ui.BORDER);
+                    g.fillRect(bodyW - 1, 0, 1, h);
+                }
+                if (w > bodyW) {
+                    g.setPaint(new GradientPaint(bodyW, 0, new Color(0, 0, 0, 34),
+                            bodyW + shadowW, 0, new Color(0, 0, 0, 0)));
+                    g.fillRect(bodyW, 0, w - bodyW, h);
+                }
+            } finally {
+                g.dispose();
+            }
+        }
     }
 
     /** Right-hand settings panel that floats above the reading canvas. */
     private final class DrawerPanel extends JPanel {
         DrawerPanel() {
-            setOpaque(true);
+            setOpaque(false);
             setBorder(BorderFactory.createEmptyBorder(0, Ui.s(16), 0, 0));
         }
 
         @Override
         protected void paintComponent(Graphics g0) {
-            super.paintComponent(g0);
             Graphics2D g = (Graphics2D) g0.create();
             try {
+                int w = getWidth();
                 int h = getHeight();
-                // Soft shadow on the left edge so the drawer reads as floating above the page.
                 int shadowW = Ui.s(16);
-                g.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 26), shadowW, 0, new Color(0, 0, 0, 0)));
-                g.fillRect(0, 0, shadowW, h);
-                g.setColor(Ui.BORDER);
-                g.fillRect(shadowW, 0, 1, h);
+                int bodyX = Math.min(w, shadowW);
+                if (bodyX > 0) {
+                    g.setPaint(new GradientPaint(0, 0, new Color(0, 0, 0, 0),
+                            bodyX, 0, new Color(0, 0, 0, 34)));
+                    g.fillRect(0, 0, bodyX, h);
+                }
+                if (w > bodyX) {
+                    g.setColor(Ui.BG);
+                    g.fillRect(bodyX, 0, w - bodyX, h);
+                    g.setColor(Ui.BORDER);
+                    g.fillRect(bodyX, 0, 1, h);
+                }
             } finally {
                 g.dispose();
             }

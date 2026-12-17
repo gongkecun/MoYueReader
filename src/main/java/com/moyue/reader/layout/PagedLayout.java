@@ -74,30 +74,36 @@ public final class PagedLayout {
         return getPage(zeroBasedPage).firstOffset();
     }
 
-    /** Finds the page that starts with the anchor, falling back to the page containing its offset. */
+    /** Finds the page that starts with the anchor, falling back to the page containing its offset. O(log P). */
     public int pageForAnchor(int offset) {
-        for (int i = 0; i < pageCount; i++) {
-            if (pages.get(i).firstOffset() == offset) {
-                return i;
-            }
-        }
-        for (int i = 0; i < pageCount; i++) {
-            for (Placed placed : pages.get(i).items) {
-                LayoutAtom atom = placed.atom;
-                if (offset >= atom.offsetStart && offset < atom.offsetEnd) {
-                    return i;
+        int lo = 0;
+        int hi = pageCount - 1;
+        int candidate = 0;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            int first = pages.get(mid).firstOffset();
+            if (first == offset) {
+                while (mid > 0 && pages.get(mid - 1).firstOffset() == offset) {
+                    mid--;
                 }
+                return mid;
             }
-        }
-        int fallback = 0;
-        for (int i = 0; i < pageCount; i++) {
-            if (pages.get(i).firstOffset() <= offset) {
-                fallback = i;
+            if (first < offset) {
+                candidate = mid;
+                lo = mid + 1;
             } else {
-                break;
+                hi = mid - 1;
             }
         }
-        return fallback;
+        // Check whether candidate page actually contains the offset (it always will for monotonic layouts).
+        Page page = pages.get(candidate);
+        for (Placed placed : page.items) {
+            LayoutAtom atom = placed.atom;
+            if (offset >= atom.offsetStart && offset < atom.offsetEnd) {
+                return candidate;
+            }
+        }
+        return candidate;
     }
 
     public boolean pageStartsWith(int zeroBasedPage, int offset) {

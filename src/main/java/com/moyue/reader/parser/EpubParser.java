@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
@@ -37,6 +38,9 @@ import java.util.zip.ZipFile;
 public final class EpubParser {
     private static final int MAX_ENTRY_BYTES = 40 * 1024 * 1024;
     private static final int MAX_COVER_BYTES = 30 * 1024 * 1024;
+    private static final Set<String> BLOCK_CHILD_TAGS = new HashSet<String>(Arrays.asList(
+            "p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6",
+            "blockquote", "ul", "ol", "pre", "table", "figure", "hr"));
 
     private EpubParser() {
     }
@@ -428,7 +432,7 @@ public final class EpubParser {
     private static boolean hasBlockElementChild(Element el) {
         for (Element child : el.children()) {
             String tag = child.tagName().toLowerCase(Locale.ROOT);
-            if (tag.matches("p|div|section|article|h[1-6]|blockquote|ul|ol|pre|table|figure|hr")) {
+            if (BLOCK_CHILD_TAGS.contains(tag)) {
                 return true;
             }
         }
@@ -450,11 +454,21 @@ public final class EpubParser {
     }
 
     private static boolean hasToken(String properties, String token) {
-        if (properties == null) {
+        if (properties == null || properties.isEmpty()) {
             return false;
         }
-        for (String part : properties.trim().split("\\s+")) {
-            if (token.equals(part)) {
+        int len = properties.length();
+        int tLen = token.length();
+        int i = 0;
+        while (i < len) {
+            while (i < len && Character.isWhitespace(properties.charAt(i))) {
+                i++;
+            }
+            int start = i;
+            while (i < len && !Character.isWhitespace(properties.charAt(i))) {
+                i++;
+            }
+            if (i - start == tLen && properties.regionMatches(start, token, 0, tLen)) {
                 return true;
             }
         }

@@ -50,7 +50,11 @@ public final class ReadingCanvas extends JComponent {
     public interface Host {
         void goBackToShelf();
 
+        void toggleTocDrawer();
+
         void toggleSettingsDrawer();
+
+        void dismissDrawers();
     }
 
     private static final int TURN_MS = 230;
@@ -93,14 +97,21 @@ public final class ReadingCanvas extends JComponent {
     private Timer reflowTimer;
     private Timer maskTimer;
     private float maskPhase;
-    private boolean disposed;
+    private volatile boolean disposed;
     private boolean reflowing;
     private boolean pendingReflow;
     private boolean layoutStale;
     private int activeBuilds;
-    private long reflowGeneration;
+    private volatile long reflowGeneration;
     private int layoutW;
     private int layoutH;
+
+    // Cached theme colours to avoid reparsing hex on every frame
+    private String cachedBgHex;
+    private String cachedInkHex;
+    private Color cachedBgColor = Color.WHITE;
+    private Color cachedInkColor = Ui.INK;
+    private Color cachedAccentColor = Ui.ACCENT;
 
     // Reading clock
     private Timer clockTimer;
@@ -117,7 +128,9 @@ public final class ReadingCanvas extends JComponent {
     private static final int HOVER_SETTINGS = 2;
     private static final int HOVER_PREV = 3;
     private static final int HOVER_NEXT = 4;
+    private static final int HOVER_TOC = 5;
     private final Rectangle backRect = new Rectangle();
+    private final Rectangle tocRect = new Rectangle();
     private final Rectangle settingsRect = new Rectangle();
     private final Rectangle prevRect = new Rectangle();
     private final Rectangle nextRect = new Rectangle();
@@ -205,6 +218,10 @@ public final class ReadingCanvas extends JComponent {
                 updateHover(e.getX(), e.getY());
                 if (controlsAlpha > 0.25f && hoverControl != HOVER_NONE) {
                     handleControl(hoverControl);
+                    return;
+                }
+                if (controlsLocked) {
+                    host.dismissDrawers();
                     return;
                 }
                 // Reading gesture: click the left or right edge of the text column to turn.
@@ -323,7 +340,8 @@ public final class ReadingCanvas extends JComponent {
         new SwingWorker<LayoutSet, Void>() {
             @Override
             protected LayoutSet doInBackground() {
-                return LayoutEngine.build(book, style, width, height, clamped);
+                return LayoutEngine.build(book, style, width, height, clamped,
+                        () -> disposed || generation != reflowGeneration);
             }
 
             @Override
@@ -428,20 +446,66 @@ public final class ReadingCanvas extends JComponent {
 
     private double scrollForAnchor(int anchor) {
         ContinuousLayout flow = layout.getContinuous();
-        List<LayoutAtom> atoms = layout.getAtoms();
+        int idx = layout.atomIndexForOffset(anchor);
+        if (idx < 0) {
+            return 0.0;
+        }
+        return clamp(flow.topOf(idx), 0.0, flow.maxScrollY());
+    }
+
+    /** Returns the zero-based chapter index currently visible at the top of the viewport. */
+    public int currentChapterIndex() {
+        if (book == null || book.getChapters().isEmpty()) {
+            return 0;
+        }
+        int offset = currentAnchorOffset();
+        if (layout != null) {
+            int idx = layout.chapterIndexForOffset(offset);
+            return Math.max(0, Math.min(book.getChapters().size() - 1, idx));
+        }
+        List<com.moyue.reader.model.Chapter> chapters = book.getChapters();
         int best = 0;
-        for (int i = 0; i < atoms.size(); i++) {
-            LayoutAtom atom = atoms.get(i);
-            if (atom.offsetStart == anchor) {
-                return clamp(atom.flowY, 0.0, flow.maxScrollY());
-            }
-            if (atom.offsetStart <= anchor) {
+        for (int i = 0; i < chapters.size(); i++) {
+            if (chapters.get(i).getTitleOffset() <= offset) {
                 best = i;
             } else {
                 break;
             }
         }
-        return clamp(flow.topOf(best), 0.0, flow.maxScrollY());
+        return best;
+    }
+
+    /** Jumps directly to the beginning of a chapter without triggering a full-book reflow. */
+    public void jumpToChapter(int chapterIndex) {
+        if (disposed || book == null || book.getChapters().isEmpty()) {
+            return;
+        }
+        int idx = Math.max(0, Math.min(book.getChapters().size() - 1, chapterIndex));
+        int titleOffset = book.getChapters().get(idx).getTitleOffset();
+        if (layout == null) {
+            initialAnchor = titleOffset;
+            anchorOffset = titleOffset;
+            requestReflow(true);
+            return;
+        }
+        finishTurnImmediately();
+        stopSmoothTimer();
+        wheelAccumulator = 0;
+        int targetOffset = layout.chapterStartOffset(idx);
+        if (targetOffset == 0 && idx > 0) {
+            targetOffset = titleOffset;
+        }
+        if (mode == PageTurnMode.PAGED) {
+            currentPage = layout.getPaged().pageForAnchor(targetOffset);
+            scrollY = targetScrollY = 0;
+        } else {
+            scrollY = targetScrollY = scrollForAnchor(targetOffset);
+        }
+        anchorOffset = targetOffset;
+        persistProgress();
+        repaint();
+        AppLog.info("Jumped to chapter index=" + idx + " title=" + book.getChapters().get(idx).getTitle()
+                + " offset=" + targetOffset);
     }
 
     /** Called when a settings change arrives. */
@@ -648,10 +712,10 @@ public final class ReadingCanvas extends JComponent {
 
     private void updateControlRects() {
         int w = getWidth();
-        int h = getHeight();
         int btn = Ui.s(40);
         int top = Ui.s(10);
         backRect.setBounds(Ui.s(18), top, btn, btn);
+        tocRect.setBounds(Ui.s(18) + btn + Ui.s(8), top, btn, btn);
         settingsRect.setBounds(Math.max(0, w - Ui.s(18) - btn), top, btn, btn);
         int arrow = Ui.s(46);
         int cy = (int) Math.round(contentY + contentH / 2.0 - arrow / 2.0);
@@ -733,11 +797,13 @@ public final class ReadingCanvas extends JComponent {
         if (controlsAlpha > 0.3f) {
             if (backRect.contains(x, y)) {
                 newHover = HOVER_BACK;
+            } else if (tocRect.contains(x, y)) {
+                newHover = HOVER_TOC;
             } else if (settingsRect.contains(x, y)) {
                 newHover = HOVER_SETTINGS;
-            } else if (prevRect.contains(x, y) && canTurn(-1)) {
+            } else if (!controlsLocked && prevRect.contains(x, y) && canTurn(-1)) {
                 newHover = HOVER_PREV;
-            } else if (nextRect.contains(x, y) && canTurn(1)) {
+            } else if (!controlsLocked && nextRect.contains(x, y) && canTurn(1)) {
                 newHover = HOVER_NEXT;
             }
         }
@@ -751,6 +817,8 @@ public final class ReadingCanvas extends JComponent {
     private void handleControl(int control) {
         if (control == HOVER_BACK) {
             host.goBackToShelf();
+        } else if (control == HOVER_TOC) {
+            host.toggleTocDrawer();
         } else if (control == HOVER_SETTINGS) {
             host.toggleSettingsDrawer();
         } else if (control == HOVER_PREV) {
@@ -776,9 +844,19 @@ public final class ReadingCanvas extends JComponent {
             int w = getWidth();
             int h = getHeight();
             AppSettings s = ctx.settings();
-            Color bg = ThemeUtil.parse(s.getBackgroundColor(), Color.WHITE);
-            Color ink = ThemeUtil.parse(s.getTextColor(), Ui.INK);
-            Color accent = ThemeUtil.luminance(bg) < 0.36 ? Ui.mix(ink, bg, 0.30) : Ui.ACCENT;
+            String bgHex = s.getBackgroundColor();
+            String inkHex = s.getTextColor();
+            if (!java.util.Objects.equals(bgHex, cachedBgHex) || !java.util.Objects.equals(inkHex, cachedInkHex)) {
+                cachedBgHex = bgHex;
+                cachedInkHex = inkHex;
+                cachedBgColor = ThemeUtil.parse(bgHex, Color.WHITE);
+                cachedInkColor = ThemeUtil.parse(inkHex, Ui.INK);
+                cachedAccentColor = ThemeUtil.luminance(cachedBgColor) < 0.36
+                        ? Ui.mix(cachedInkColor, cachedBgColor, 0.30) : Ui.ACCENT;
+            }
+            Color bg = cachedBgColor;
+            Color ink = cachedInkColor;
+            Color accent = cachedAccentColor;
             g.setColor(bg);
             g.fillRect(0, 0, w, h);
 
@@ -958,7 +1036,7 @@ public final class ReadingCanvas extends JComponent {
         FontMetrics fm = g.getFontMetrics();
         g.setColor(Ui.alpha(ink, 0.58));
         int baseline = footerTop + (footerHeight - fm.getHeight()) / 2 + fm.getAscent() + Ui.s(2);
-        g.drawString(ellipsize(text, fm, Math.max(Ui.s(40), w - Ui.s(12))),
+        g.drawString(Ui.ellipsize(text, fm, Math.max(Ui.s(40), w - Ui.s(12))),
                 (w - Math.min(fm.stringWidth(text), Math.max(Ui.s(40), w - Ui.s(12)))) / 2, baseline);
     }
 
@@ -985,19 +1063,20 @@ public final class ReadingCanvas extends JComponent {
         int h = getHeight();
 
         // Top centre book title
-        if (w >= Ui.s(340)) {
+        if (w >= Ui.s(380)) {
             String title = book.getTitle() == null ? "" : book.getTitle();
             Font titleFont = Ui.font(12f, Font.PLAIN);
             g.setFont(titleFont);
             FontMetrics tfm = g.getFontMetrics();
-            int maxTitleW = Math.max(Ui.s(60), w - Ui.s(220));
-            String shown = ellipsize(title, tfm, maxTitleW);
+            int maxTitleW = Math.max(Ui.s(60), w - Ui.s(260));
+            String shown = Ui.ellipsize(title, tfm, maxTitleW);
             int titleY = Ui.s(10) + Ui.s(20) + (tfm.getAscent() - tfm.getDescent()) / 2;
             g.setColor(Ui.alpha(ink, 0.40 * alpha));
             g.drawString(shown, (w - tfm.stringWidth(shown)) / 2, titleY);
         }
 
         paintCircleButton(g, backRect, "back", HOVER_BACK, alpha, bg, ink);
+        paintCircleButton(g, tocRect, "list", HOVER_TOC, alpha, bg, ink);
         paintCircleButton(g, settingsRect, "settings", HOVER_SETTINGS, alpha, bg, ink);
         paintArrowButton(g, prevRect, "chevronLeft", HOVER_PREV, -1, alpha, bg, ink);
         paintArrowButton(g, nextRect, "chevronRight", HOVER_NEXT, 1, alpha, bg, ink);
@@ -1009,6 +1088,9 @@ public final class ReadingCanvas extends JComponent {
             if (hoverControl == HOVER_BACK) {
                 tip = "返回书架  Esc";
                 anchor = backRect;
+            } else if (hoverControl == HOVER_TOC) {
+                tip = "章节目录  T";
+                anchor = tocRect;
             } else if (hoverControl == HOVER_SETTINGS) {
                 tip = "阅读设置";
                 anchor = settingsRect;
@@ -1076,18 +1158,6 @@ public final class ReadingCanvas extends JComponent {
         Color tipFg = bg;
         g.setColor(Ui.alpha(tipFg, 0.96 * alpha));
         g.drawString(text, bx + (bw - tw) / 2, by + (bh - fm.getHeight()) / 2 + fm.getAscent());
-    }
-
-    private static String ellipsize(String text, FontMetrics fm, int maxWidth) {
-        if (fm.stringWidth(text) <= maxWidth) {
-            return text;
-        }
-        String suffix = "…";
-        int end = text.length();
-        while (end > 0 && fm.stringWidth(text.substring(0, end) + suffix) > maxWidth) {
-            end--;
-        }
-        return text.substring(0, Math.max(0, end)) + suffix;
     }
 
     private static double clamp(double value, double min, double max) {

@@ -1,8 +1,8 @@
-D:\Codex\Reader\src\test\java\com\moyue\reader\layout\LayoutEngineTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\parser\HtmlParserTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\core\StateStoresTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\parser\TxtParserTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\core\BossKeyTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\core\ThemeUtilTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\parser\EpubParserTest.java
-D:\Codex\Reader\src\test\java\com\moyue\reader\core\ChapterIndexCacheTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/core/BossKeyTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/parser/TxtParserTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/parser/EpubParserTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/parser/HtmlParserTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/core/StateStoresTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/layout/LayoutEngineTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/core/ChapterIndexCacheTest.java
+/Users/apple/Desktop/JavaProjects/MoYueReader/src/test/java/com/moyue/reader/core/ThemeUtilTest.java

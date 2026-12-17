@@ -1,0 +1,12 @@
+# Created at 2026-12-17T14:16:46.878
+Corrupted channel by directly writing to native stream in forked JVM 1. Stream 'CodeCache: size=131072Kb used=5486Kb max_used=5510Kb free=125585Kb'.
+
+# Created at 2026-12-17T14:16:46.879
+Corrupted channel by directly writing to native stream in forked JVM 1. Stream ' bounds [0x000000010241c000, 0x000000010298c000, 0x000000010a41c000]'.
+
+# Created at 2026-12-17T14:16:46.879
+Corrupted channel by directly writing to native stream in forked JVM 1. Stream ' total_blobs=2015 nmethods=1590 adapters=340'.
+
+# Created at 2026-12-17T14:16:46.941
+Corrupted channel by directly writing to native stream in forked JVM 1. Stream ' compilation: disabled (not enough contiguous free space left)'.
+
